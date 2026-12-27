@@ -9517,7 +9517,7 @@
       {
         "Season": 34,
         "Start": 1,
-        "End": 30
+        "End": null
       }
     ],
     "TmdbSeason": [
@@ -36988,7 +36988,7 @@
       {
         "Season": 35,
         "Start": 26,
-        "End": 29
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -211701,7 +211701,7 @@
       {
         "Season": 19,
         "Start": 36,
-        "End": 201
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -538200,8 +538200,8 @@
   {
     "Id": 14705,
     "AniListId": 126096,
-    "MyAnimeListId": null,
-    "ShikimoriId": null,
+    "MyAnimeListId": 39110,
+    "ShikimoriId": 39110,
     "AniDbId": 14636,
     "KitsuId": null,
     "TmdbId": null,
@@ -581233,14 +581233,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 57
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 180
+        "End": null
       }
     ]
   },
@@ -582056,7 +582056,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 156
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -612064,8 +612064,8 @@
   {
     "Id": 16925,
     "AniListId": 143643,
-    "MyAnimeListId": null,
-    "ShikimoriId": null,
+    "MyAnimeListId": 33295,
+    "ShikimoriId": 33295,
     "AniDbId": null,
     "KitsuId": 13156,
     "TmdbId": null,
@@ -640850,14 +640850,14 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 13
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 2,
         "Start": 1,
-        "End": 13
+        "End": null
       }
     ]
   },
@@ -686363,7 +686363,7 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -699912,7 +699912,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -712599,14 +712599,14 @@
       {
         "Season": 3,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 3,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -719883,14 +719883,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -731853,7 +731853,7 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -734772,14 +734772,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 27
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 36
+        "End": null
       }
     ]
   },
@@ -736575,7 +736575,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -741348,7 +741348,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 80
+        "End": null
       }
     ],
     "TmdbSeason": [
@@ -741830,7 +741830,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -747309,14 +747309,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -748053,14 +748053,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -749628,14 +749628,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -749731,14 +749731,14 @@
       {
         "Season": 1,
         "Start": 3,
-        "End": 3
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 23
+        "End": null
       }
     ]
   },
@@ -751623,14 +751623,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -755033,7 +755033,7 @@
       {
         "Season": 3,
         "Start": 1,
-        "End": 24
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -759501,7 +759501,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -763828,14 +763828,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -764718,14 +764718,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -764761,14 +764761,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -766767,14 +766767,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -769763,7 +769763,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 13
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -770996,7 +770996,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -772462,7 +772462,7 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 8
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -773019,14 +773019,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -773148,14 +773148,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -773523,14 +773523,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 45
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 48
+        "End": null
       }
     ]
   },
@@ -774025,7 +774025,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -774529,14 +774529,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -774711,14 +774711,14 @@
       {
         "Season": 2,
         "Start": 5,
-        "End": 15
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 2,
         "Start": 1,
-        "End": 72
+        "End": null
       }
     ]
   },
@@ -776806,14 +776806,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -777539,7 +777539,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 49
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -778403,14 +778403,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -782045,14 +782045,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 24
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 24
+        "End": null
       }
     ]
   },
@@ -782456,14 +782456,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -783776,14 +783776,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -784421,14 +784421,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -784561,14 +784561,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -785324,7 +785324,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -787368,7 +787368,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 2
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -789422,14 +789422,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -791243,14 +791243,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 20
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 20
+        "End": null
       }
     ]
   },
@@ -791624,14 +791624,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 1
+        "End": null
       }
     ]
   },
@@ -792299,7 +792299,7 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -792515,7 +792515,7 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 52
+        "End": null
       }
     ],
     "TmdbSeason": null
@@ -792589,14 +792589,14 @@
       {
         "Season": 2,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 2,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -800432,14 +800432,14 @@
       {
         "Season": 1,
         "Start": 11,
-        "End": 12
+        "End": null
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": 12
+        "End": null
       }
     ]
   },
@@ -829527,7 +829527,7 @@
   },
   {
     "Id": 23443,
-    "AniListId": null,
+    "AniListId": 98173,
     "MyAnimeListId": 30850,
     "ShikimoriId": 30850,
     "AniDbId": 11263,
@@ -854356,7 +854356,7 @@
   },
   {
     "Id": 24244,
-    "AniListId": null,
+    "AniListId": 149097,
     "MyAnimeListId": 37167,
     "ShikimoriId": 37167,
     "AniDbId": null,
@@ -1113262,6 +1113262,6 @@
     "Type": "Movie"
   },
   {
-    "LastUpdated": 1798402114
+    "LastUpdated": 1798403309
   }
 ]
