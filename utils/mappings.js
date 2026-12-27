@@ -635,13 +635,14 @@ export function ApplyOrderedSeasonSegments(entries, animapData, xmlText, anibrid
 // --- Ongoing schedule helpers (AnimeSchedules sub.json) ---
 
 /**
- * Collects AniList IDs listed in AnimeSchedules sub.json.
+ * Collects AniList IDs listed in AnimeSchedules sub.json ({ AniListId, MyAnimeListId, Sub }, skipping trailing LastUpdated).
  */
 export function CollectOngoingAniListIds(subList) {
     const ongoingIds = new Set()
     if (!Array.isArray(subList)) return ongoingIds
     for (const Item of subList) {
-        const alId = ToPositiveInt(Item?.id)
+        if (!Item || typeof Item !== 'object' || 'LastUpdated' in Item) continue
+        const alId = ToPositiveInt(Item.AniListId)
         if (alId !== null) ongoingIds.add(alId)
     }
     return ongoingIds
@@ -1449,19 +1450,25 @@ function CreateRateLimiter(maxPerMinute, minTimeMs, maxConcurrent = 1) {
     let pausePromise = null
     let pausedUntil = 0
     const pause = ms => {
-        const until = Date.now() + ms
+        const safeMs = Math.max(0, Number(ms) || 0)
+        if (safeMs === 0) return Promise.resolve()
+        const until = Date.now() + safeMs
         if (until <= pausedUntil && pausePromise) return pausePromise
         pausedUntil = until
-        pausePromise = delay(ms).then(() => {
-            if (Date.now() >= pausedUntil) pausePromise = null
+        const current = delay(safeMs).then(() => {
+            if (pausePromise === current) {
+                pausePromise = null
+                pausedUntil = 0
+            }
         })
-        return pausePromise
+        pausePromise = current
+        return current
     }
 
     return {
         limiter,
         pause,
-        getPause: () => pausePromise,
+        getPause: () => (pausePromise && Date.now() < pausedUntil ? pausePromise : null),
         getRemainingWaitMs: () => Math.max(0, pausedUntil - Date.now())
     }
 }
