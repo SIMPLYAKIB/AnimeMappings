@@ -775542,14 +775542,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": null
+        "End": 12
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": null
+        "End": 12
       }
     ]
   },
@@ -798858,7 +798858,7 @@
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3524,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -798889,7 +798889,7 @@
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3525,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -1114336,6 +1114336,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798459999
+    "LastUpdated": 1798474402
   }
 ]
