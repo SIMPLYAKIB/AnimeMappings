@@ -25,7 +25,7 @@ An automated anime ID and season mapping JSON dataset maintained by **SIMPLYAKIB
 - `Type`
 - `TvdbSeason`, `TmdbSeason`
 
-## Examples
+## How to Use
 
 ```js
 const Res = await fetch('https://raw.githubusercontent.com/SIMPLYAKIB/AnimeMappings/main/data/mappings.json')
@@ -35,6 +35,8 @@ const Entries = Mappings.filter(Item => !('LastUpdated' in Item))
 const Naruto = Entries.find(Item => Item.AniListId === 20)
 console.log(Naruto)
 ```
+
+## Examples
 
 ### 1. TV Show with Seasons (Naruto)
 
