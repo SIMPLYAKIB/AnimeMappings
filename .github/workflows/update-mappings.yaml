@@ -59,16 +59,16 @@ jobs:
             exit 0
           fi
 
-          title="Updated Anime Mappings"
+          Title="Updated Anime Mappings"
           if [ -f changes.txt ] && [ -s changes.txt ]; then
-            git commit -m "$title" -m "$(cat changes.txt)"
+            git commit -m "$Title" -m "$(cat changes.txt)"
           else
-            git commit -m "$title"
+            git commit -m "$Title"
           fi
 
-          for i in 1 2 3; do
+          for I in 1 2 3; do
             git pull --rebase && git push && break
-            echo "Push attempt $i failed, retrying in 5s..."
+            echo "Push attempt $I failed, retrying in 5s..."
             sleep 5
           done
 
@@ -80,16 +80,16 @@ jobs:
           echo "Checking raw URL: $RAW_URL"
           node -e '
             (async () => {
-              const fs = await import("fs");
-              let data = null;
+              const Fs = await import("fs");
+              let Data = null;
               try {
-                const res = await fetch(process.env.RAW_URL);
-                if (res.ok) data = await res.json();
+                const Res = await fetch(process.env.RAW_URL);
+                if (Res.ok) Data = await Res.json();
               } catch {}
-              if (!data && fs.existsSync("./data/tracks.json")) {
-                data = JSON.parse(fs.readFileSync("./data/tracks.json", "utf8"));
+              if (!Data && Fs.existsSync("./data/tracks.json")) {
+                Data = JSON.parse(Fs.readFileSync("./data/tracks.json", "utf8"));
               }
-              if (data) console.log(JSON.stringify({ Entry: data.Entry, MissingEntry: data.MissingEntry }, null, 2));
+              if (Data) console.log(JSON.stringify({ Entry: Data.Entry, MissingEntry: Data.MissingEntry }, null, 2));
             })();
           '
         env:

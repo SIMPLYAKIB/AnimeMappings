@@ -1,4 +1,4 @@
-import fs from 'fs'
+import Fs from 'fs'
 import { RunMappingsWorker } from './utils/mappings.js'
 
 const Result = await RunMappingsWorker()
@@ -12,5 +12,5 @@ if (Result.Changed && Result.TracksChanged) {
     Summary = `Updated data/tracks.json (Total: ${Result.Count} | AniList: ${Result.Tracks.Entry.AniListId})`
 }
 
-fs.writeFileSync('changes.txt', Summary)
+Fs.writeFileSync('changes.txt', Summary)
 console.log(Summary)

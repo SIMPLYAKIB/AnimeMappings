@@ -1,12 +1,12 @@
 import Bottleneck from 'bottleneck'
-import fs from 'fs'
-import path from 'path'
+import Fs from 'fs'
+import Path from 'path'
 
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+const Delay = Ms => new Promise(Resolve => setTimeout(Resolve, Ms))
 
 export const DATA_DIR = './data'
-export const MAPPINGS_PATH = path.join(DATA_DIR, 'mappings.json')
-export const TRACKS_PATH = path.join(DATA_DIR, 'tracks.json')
+export const MAPPINGS_PATH = Path.join(DATA_DIR, 'mappings.json')
+export const TRACKS_PATH = Path.join(DATA_DIR, 'tracks.json')
 
 const RAW_REPO = process.env.GITHUB_REPOSITORY || 'SIMPLYAKIB/AnimeMappings'
 const RAW_BRANCH = process.env.GITHUB_REF_NAME || 'main'
@@ -50,7 +50,7 @@ const UNIQUE_ID_KEYS = [
     'BangumiId'
 ]
 
-const SECONDARY_UNIQUE_KEYS = UNIQUE_ID_KEYS.filter(key => !CORE_MATCH_KEYS.includes(key))
+const SECONDARY_UNIQUE_KEYS = UNIQUE_ID_KEYS.filter(Key => !CORE_MATCH_KEYS.includes(Key))
 
 // --- Basic value helpers ---
 
@@ -58,22 +58,22 @@ function NowUnixSeconds() {
     return Math.floor(Date.now() / 1_000)
 }
 
-export function ToPositiveInt(value) {
-    if (value === null || value === undefined || value === '') return null
-    const num = Number(value)
-    return Number.isInteger(num) && num > 0 ? num : null
+export function ToPositiveInt(Value) {
+    if (Value === null || Value === undefined || Value === '') return null
+    const Num = Number(Value)
+    return Number.isInteger(Num) && Num > 0 ? Num : null
 }
 
-export function ToNonEmptyString(value) {
-    if (typeof value !== 'string') return null
-    const trimmed = value.trim()
-    return trimmed.length > 0 ? trimmed : null
+export function ToNonEmptyString(Value) {
+    if (typeof Value !== 'string') return null
+    const Trimmed = Value.trim()
+    return Trimmed.length > 0 ? Trimmed : null
 }
 
-export function NormalizeType(raw) {
-    if (!raw || typeof raw !== 'string') return null
-    const val = raw.trim().toUpperCase().replace(/[\s-]+/g, '_')
-    switch (val) {
+export function NormalizeType(Raw) {
+    if (!Raw || typeof Raw !== 'string') return null
+    const Val = Raw.trim().toUpperCase().replace(/[\s-]+/g, '_')
+    switch (Val) {
         case 'TV':
         case 'TV_SHOW':
         case 'TV_SHORT':
@@ -100,78 +100,78 @@ export function NormalizeType(raw) {
 
 // --- Season & episode range parsing (AniBridge, animap, Anime-Lists XML) ---
 
-function ParseAnibridgeRangeParts(raw) {
-    if (raw === null || raw === undefined) return []
-    const str = String(raw).trim()
-    if (!str) return []
+function ParseAnibridgeRangeParts(Raw) {
+    if (Raw === null || Raw === undefined) return []
+    const Str = String(Raw).trim()
+    if (!Str) return []
 
-    const parts = []
-    for (const token of str.split(',')) {
-        const rangePart = token.split('|')[0].trim()
-        if (!rangePart) continue
+    const Parts = []
+    for (const Token of Str.split(',')) {
+        const RangePart = Token.split('|')[0].trim()
+        if (!RangePart) continue
 
-        if (rangePart.includes('-')) {
-            const [startStr, endStr] = rangePart.split('-')
-            if (!startStr || startStr.trim() === '') continue
-            const start = Number(startStr)
-            if (!Number.isInteger(start) || start < 1) continue
-            if (endStr === '' || endStr === undefined) {
-                parts.push({ start, end: null })
+        if (RangePart.includes('-')) {
+            const [StartStr, EndStr] = RangePart.split('-')
+            if (!StartStr || StartStr.trim() === '') continue
+            const Start = Number(StartStr)
+            if (!Number.isInteger(Start) || Start < 1) continue
+            if (EndStr === '' || EndStr === undefined) {
+                Parts.push({ Start, End: null })
             } else {
-                if (endStr.trim() === '') continue
-                const end = Number(endStr)
-                if (Number.isInteger(end) && end >= start) {
-                    parts.push({ start, end })
+                if (EndStr.trim() === '') continue
+                const End = Number(EndStr)
+                if (Number.isInteger(End) && End >= Start) {
+                    Parts.push({ Start, End })
                 }
             }
         } else {
-            const single = Number(rangePart)
-            if (Number.isInteger(single) && single >= 1) {
-                parts.push({ start: single, end: single })
+            const Single = Number(RangePart)
+            if (Number.isInteger(Single) && Single >= 1) {
+                Parts.push({ Start: Single, End: Single })
             }
         }
     }
-    return parts
+    return Parts
 }
 
 /**
  * Compresses episode mappings ordered by source episode number into sequential
  * `{ Season, Start, End }` segments without collapsing non-contiguous seasons.
  */
-export function CompressOrderedEpisodePairs(pairs) {
-    if (!Array.isArray(pairs) || pairs.length === 0) return null
-    const sorted = pairs
-        .filter(p =>
-            p &&
-            Number.isInteger(p.srcEp) &&
-            Number.isInteger(p.season) && p.season >= 0 &&
-            Number.isInteger(p.episode) && p.episode >= 1
+export function CompressOrderedEpisodePairs(Pairs) {
+    if (!Array.isArray(Pairs) || Pairs.length === 0) return null
+    const Sorted = Pairs
+        .filter(Pair =>
+            Pair &&
+            Number.isInteger(Pair.SrcEp) &&
+            Number.isInteger(Pair.Season) && Pair.Season >= 0 &&
+            Number.isInteger(Pair.Episode) && Pair.Episode >= 1
         )
-        .sort((a, b) => a.srcEp - b.srcEp)
+        .sort((A, B) => A.SrcEp - B.SrcEp)
 
-    if (sorted.length === 0) return null
+    if (Sorted.length === 0) return null
 
-    const segments = []
-    for (const p of sorted) {
-        const prev = segments[segments.length - 1]
+    const Segments = []
+    for (const Pair of Sorted) {
+        const Prev = Segments[Segments.length - 1]
         if (
-            prev &&
-            prev.Season === p.season &&
-            prev._lastSrc !== null &&
-            p.srcEp === prev._lastSrc + 1 &&
-            prev.End !== null &&
-            p.episode === prev.End + 1
+            Prev &&
+            Prev.Season === Pair.Season &&
+            Prev._LastSrc !== null &&
+            Pair.SrcEp === Prev._LastSrc + 1 &&
+            Prev.End !== null &&
+            Pair.Episode === Prev.End + 1
         ) {
-            prev.End = p.episode
-            prev._lastSrc = p.srcEp
-        } else if (prev && prev._lastSrc === p.srcEp) {
+            Prev.End = Pair.Episode
+            Prev._LastSrc = Pair.SrcEp
+        } else if (Prev && Prev._LastSrc === Pair.SrcEp) {
             continue
         } else {
-            segments.push({ Season: p.season, Start: p.episode, End: p.episode, _lastSrc: p.srcEp })
+            Segments.push({ Season: Pair.Season, Start: Pair.Episode, End: Pair.Episode, _LastSrc: Pair.SrcEp })
         }
     }
 
-    return segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
+    return Segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
 }
 
 /**
@@ -179,333 +179,333 @@ export function CompressOrderedEpisodePairs(pairs) {
  * or overlap going forward. Leaves gaps, season switches, and reversed
  * broadcast-order segments untouched.
  */
-export function MergeAdjacentSeasonSegments(segments) {
-    if (!Array.isArray(segments) || segments.length < 2) return segments
-    const merged = []
-    for (const cur of segments) {
-        if (!cur) continue
-        const prev = merged[merged.length - 1]
-        const sameSeason =
-            prev &&
-            prev.Season === cur.Season &&
-            prev.Start !== null &&
-            cur.Start !== null
-        const canMerge =
-            sameSeason &&
-            cur.Start >= prev.Start &&
-            (prev.End === null || cur.Start <= prev.End + 1)
-        if (canMerge) {
-            prev.End = (prev.End === null || cur.End === null) ? null : Math.max(prev.End, cur.End)
+export function MergeAdjacentSeasonSegments(Segments) {
+    if (!Array.isArray(Segments) || Segments.length < 2) return Segments
+    const Merged = []
+    for (const Cur of Segments) {
+        if (!Cur) continue
+        const Prev = Merged[Merged.length - 1]
+        const SameSeason =
+            Prev &&
+            Prev.Season === Cur.Season &&
+            Prev.Start !== null &&
+            Cur.Start !== null
+        const CanMerge =
+            SameSeason &&
+            Cur.Start >= Prev.Start &&
+            (Prev.End === null || Cur.Start <= Prev.End + 1)
+        if (CanMerge) {
+            Prev.End = (Prev.End === null || Cur.End === null) ? null : Math.max(Prev.End, Cur.End)
         } else {
-            merged.push({ ...cur })
+            Merged.push({ ...Cur })
         }
     }
-    return merged
+    return Merged
 }
 
-function BuildOrderedAnibridgeSegments(rawEntries) {
-    if (!rawEntries || rawEntries.length === 0) return null
-    const expanded = []
-    for (const Item of rawEntries) {
-        const srcParts = ParseAnibridgeRangeParts(Item.lhs)
-        const dstParts = ParseAnibridgeRangeParts(Item.rhs)
-        if (srcParts.length === 0 || dstParts.length === 0) continue
+function BuildOrderedAnibridgeSegments(RawEntries) {
+    if (!RawEntries || RawEntries.length === 0) return null
+    const Expanded = []
+    for (const Item of RawEntries) {
+        const SrcParts = ParseAnibridgeRangeParts(Item.Lhs)
+        const DstParts = ParseAnibridgeRangeParts(Item.Rhs)
+        if (SrcParts.length === 0 || DstParts.length === 0) continue
 
-        if (srcParts.length === dstParts.length) {
-            for (let i = 0; i < srcParts.length; i++) {
-                expanded.push({
-                    srcStart: srcParts[i].start,
-                    srcEnd: srcParts[i].end,
-                    season: Item.season,
-                    start: dstParts[i].start,
-                    end: dstParts[i].end
+        if (SrcParts.length === DstParts.length) {
+            for (let I = 0; I < SrcParts.length; I++) {
+                Expanded.push({
+                    SrcStart: SrcParts[I].Start,
+                    SrcEnd: SrcParts[I].End,
+                    Season: Item.Season,
+                    Start: DstParts[I].Start,
+                    End: DstParts[I].End
                 })
             }
         } else {
-            const srcMin = Math.min(...srcParts.map(p => p.start))
-            const srcMax = srcParts.some(p => p.end === null) ? null : Math.max(...srcParts.map(p => p.end))
-            const dstMin = Math.min(...dstParts.map(p => p.start))
-            const dstMax = dstParts.some(p => p.end === null) ? null : Math.max(...dstParts.map(p => p.end))
-            expanded.push({
-                srcStart: srcMin,
-                srcEnd: srcMax,
-                season: Item.season,
-                start: dstMin,
-                end: dstMax
+            const SrcMin = Math.min(...SrcParts.map(Part => Part.Start))
+            const SrcMax = SrcParts.some(Part => Part.End === null) ? null : Math.max(...SrcParts.map(Part => Part.End))
+            const DstMin = Math.min(...DstParts.map(Part => Part.Start))
+            const DstMax = DstParts.some(Part => Part.End === null) ? null : Math.max(...DstParts.map(Part => Part.End))
+            Expanded.push({
+                SrcStart: SrcMin,
+                SrcEnd: SrcMax,
+                Season: Item.Season,
+                Start: DstMin,
+                End: DstMax
             })
         }
     }
 
-    if (expanded.length === 0) return null
-    expanded.sort((a, b) => a.srcStart - b.srcStart || (a.srcEnd ?? Infinity) - (b.srcEnd ?? Infinity))
+    if (Expanded.length === 0) return null
+    Expanded.sort((A, B) => A.SrcStart - B.SrcStart || (A.SrcEnd ?? Infinity) - (B.SrcEnd ?? Infinity))
 
-    const segments = []
-    for (const cur of expanded) {
-        const prev = segments[segments.length - 1]
+    const Segments = []
+    for (const Cur of Expanded) {
+        const Prev = Segments[Segments.length - 1]
         if (
-            prev &&
-            prev.Season === cur.season &&
-            prev._srcEnd !== null &&
-            cur.srcStart === prev._srcEnd + 1 &&
-            prev.End !== null &&
-            cur.start === prev.End + 1
+            Prev &&
+            Prev.Season === Cur.Season &&
+            Prev._SrcEnd !== null &&
+            Cur.SrcStart === Prev._SrcEnd + 1 &&
+            Prev.End !== null &&
+            Cur.Start === Prev.End + 1
         ) {
-            prev.End = cur.end
-            prev._srcEnd = cur.srcEnd
+            Prev.End = Cur.End
+            Prev._SrcEnd = Cur.SrcEnd
         } else {
-            segments.push({
-                Season: cur.season,
-                Start: cur.start,
-                End: cur.end,
-                _srcEnd: cur.srcEnd
+            Segments.push({
+                Season: Cur.Season,
+                Start: Cur.Start,
+                End: Cur.End,
+                _SrcEnd: Cur.SrcEnd
             })
         }
     }
 
-    return segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
+    return Segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
 }
 
-function ParseXmlAttrs(attrString) {
-    const attrs = {}
-    const re = /([a-zA-Z0-9_:-]+)="([^"]*)"/g
-    let m
-    while ((m = re.exec(attrString)) !== null) {
-        attrs[m[1]] = m[2]
+function ParseXmlAttrs(AttrString) {
+    const Attrs = {}
+    const Re = /([a-zA-Z0-9_:-]+)="([^"]*)"/g
+    let Match
+    while ((Match = Re.exec(AttrString)) !== null) {
+        Attrs[Match[1]] = Match[2]
     }
-    return attrs
+    return Attrs
 }
 
-function ParseXmlInt(value) {
-    if (value === undefined || value === null || value === '') return null
-    const num = Number(value)
-    return Number.isInteger(num) ? num : null
+function ParseXmlInt(Value) {
+    if (Value === undefined || Value === null || Value === '') return null
+    const Num = Number(Value)
+    return Number.isInteger(Num) ? Num : null
 }
 
-function ParseXmlSeason(value) {
-    if (value === undefined || value === null || value === '') return null
-    if (value.toLowerCase() === 'a') return 'a'
-    return ParseXmlInt(value)
+function ParseXmlSeason(Value) {
+    if (Value === undefined || Value === null || Value === '') return null
+    if (Value.toLowerCase() === 'a') return 'a'
+    return ParseXmlInt(Value)
 }
 
-function ParseXmlPairList(body) {
-    const pairs = []
-    if (!body) return pairs
-    for (const token of body.split(';')) {
-        const trimmed = token.trim()
-        if (!trimmed) continue
-        const [srcStr, dstStr] = trimmed.split('-')
-        const src = ParseXmlInt(srcStr)
-        const dst = ParseXmlInt(dstStr)
-        if (src !== null && dst !== null) pairs.push({ src, dst })
+function ParseXmlPairList(Body) {
+    const Pairs = []
+    if (!Body) return Pairs
+    for (const Token of Body.split(';')) {
+        const Trimmed = Token.trim()
+        if (!Trimmed) continue
+        const [SrcStr, DstStr] = Trimmed.split('-')
+        const Src = ParseXmlInt(SrcStr)
+        const Dst = ParseXmlInt(DstStr)
+        if (Src !== null && Dst !== null) Pairs.push({ Src, Dst })
     }
-    return pairs
+    return Pairs
 }
 
-function ParseAnimeListsXml(xmlText) {
-    const byAnidb = new Map()
-    if (!xmlText) return byAnidb
-    const animeRe = /<anime\b([^>]*)>([\s\S]*?)<\/anime>/g
-    let match
+function ParseAnimeListsXml(XmlText) {
+    const ByAnidb = new Map()
+    if (!XmlText) return ByAnidb
+    const AnimeRe = /<anime\b([^>]*)>([\s\S]*?)<\/anime>/g
+    let Match
 
-    while ((match = animeRe.exec(xmlText)) !== null) {
-        const attrs = ParseXmlAttrs(match[1] || '')
-        const body = match[2] || ''
-        const anidbId = ToPositiveInt(attrs.anidbid)
-        if (anidbId === null) continue
+    while ((Match = AnimeRe.exec(XmlText)) !== null) {
+        const Attrs = ParseXmlAttrs(Match[1] || '')
+        const Body = Match[2] || ''
+        const AnidbId = ToPositiveInt(Attrs.anidbid)
+        if (AnidbId === null) continue
 
-        const mappingListMatch = body.match(/<mapping-list>([\s\S]*?)<\/mapping-list>/)
-        const rules = []
-        if (mappingListMatch) {
-            const ruleRe = /<mapping\b([^>]*?)(?:\/>|>([\s\S]*?)<\/mapping>)/g
-            let rm
-            while ((rm = ruleRe.exec(mappingListMatch[1])) !== null) {
-                const rAttrs = ParseXmlAttrs(rm[1] || '')
-                rules.push({
-                    anidbSeason: ParseXmlInt(rAttrs.anidbseason),
-                    tvdbSeason: ParseXmlSeason(rAttrs.tvdbseason),
-                    tmdbSeason: ParseXmlSeason(rAttrs.tmdbseason),
-                    start: ParseXmlInt(rAttrs.start),
-                    end: ParseXmlInt(rAttrs.end),
-                    offset: ParseXmlInt(rAttrs.offset) ?? 0,
-                    pairs: ParseXmlPairList((rm[2] || '').trim())
+        const MappingListMatch = Body.match(/<mapping-list>([\s\S]*?)<\/mapping-list>/)
+        const Rules = []
+        if (MappingListMatch) {
+            const RuleRe = /<mapping\b([^>]*?)(?:\/>|>([\s\S]*?)<\/mapping>)/g
+            let RuleMatch
+            while ((RuleMatch = RuleRe.exec(MappingListMatch[1])) !== null) {
+                const RAttrs = ParseXmlAttrs(RuleMatch[1] || '')
+                Rules.push({
+                    AnidbSeason: ParseXmlInt(RAttrs.anidbseason),
+                    TvdbSeason: ParseXmlSeason(RAttrs.tvdbseason),
+                    TmdbSeason: ParseXmlSeason(RAttrs.tmdbseason),
+                    Start: ParseXmlInt(RAttrs.start),
+                    End: ParseXmlInt(RAttrs.end),
+                    Offset: ParseXmlInt(RAttrs.offset) ?? 0,
+                    Pairs: ParseXmlPairList((RuleMatch[2] || '').trim())
                 })
             }
         }
 
-        byAnidb.set(anidbId, {
-            anidbId,
-            tvdbId: ToPositiveInt(attrs.tvdbid),
-            defaultTvdbSeason: ParseXmlSeason(attrs.defaulttvdbseason),
-            episodeOffset: ParseXmlInt(attrs.episodeoffset) ?? 0,
-            tmdbTvId: ToPositiveInt(attrs.tmdbtv),
-            tmdbSeason: ParseXmlSeason(attrs.tmdbseason),
-            tmdbOffset: ParseXmlInt(attrs.tmdboffset) ?? 0,
-            rules
+        ByAnidb.set(AnidbId, {
+            AnidbId,
+            TvdbId: ToPositiveInt(Attrs.tvdbid),
+            DefaultTvdbSeason: ParseXmlSeason(Attrs.defaulttvdbseason),
+            EpisodeOffset: ParseXmlInt(Attrs.episodeoffset) ?? 0,
+            TmdbTvId: ToPositiveInt(Attrs.tmdbtv),
+            TmdbSeason: ParseXmlSeason(Attrs.tmdbseason),
+            TmdbOffset: ParseXmlInt(Attrs.tmdboffset) ?? 0,
+            Rules
         })
     }
 
-    return byAnidb
+    return ByAnidb
 }
 
-function ResolveXmlRegularEpisode(xmlEntry, Target, epNum) {
-    if (!xmlEntry) return null
-    const seasonField = Target === 'tmdb' ? 'tmdbSeason' : 'tvdbSeason'
+function ResolveXmlRegularEpisode(XmlEntry, Target, EpNum) {
+    if (!XmlEntry) return null
+    const SeasonField = Target === 'tmdb' ? 'TmdbSeason' : 'TvdbSeason'
 
-    for (const rule of xmlEntry.rules) {
-        if (rule.anidbSeason !== 1) continue
-        const dstSeason = rule[seasonField]
-        if (typeof dstSeason !== 'number' || dstSeason < 0) continue
-        for (const pair of rule.pairs) {
-            if (pair.src === epNum) {
-                return pair.dst > 0 ? { season: dstSeason, episode: pair.dst } : null
+    for (const Rule of XmlEntry.Rules) {
+        if (Rule.AnidbSeason !== 1) continue
+        const DstSeason = Rule[SeasonField]
+        if (typeof DstSeason !== 'number' || DstSeason < 0) continue
+        for (const Pair of Rule.Pairs) {
+            if (Pair.Src === EpNum) {
+                return Pair.Dst > 0 ? { Season: DstSeason, Episode: Pair.Dst } : null
             }
         }
     }
 
-    for (const rule of xmlEntry.rules) {
-        if (rule.anidbSeason !== 1) continue
-        const dstSeason = rule[seasonField]
-        if (typeof dstSeason !== 'number' || dstSeason < 0 || rule.start === null) continue
-        if (epNum >= rule.start && (rule.end === null || epNum <= rule.end)) {
-            const ep = epNum + rule.offset
-            return ep >= 1 ? { season: dstSeason, episode: ep } : null
+    for (const Rule of XmlEntry.Rules) {
+        if (Rule.AnidbSeason !== 1) continue
+        const DstSeason = Rule[SeasonField]
+        if (typeof DstSeason !== 'number' || DstSeason < 0 || Rule.Start === null) continue
+        if (EpNum >= Rule.Start && (Rule.End === null || EpNum <= Rule.End)) {
+            const Ep = EpNum + Rule.Offset
+            return Ep >= 1 ? { Season: DstSeason, Episode: Ep } : null
         }
     }
 
-    const defaultSeason = Target === 'tmdb' ? xmlEntry.tmdbSeason : xmlEntry.defaultTvdbSeason
-    const globalOffset = Target === 'tmdb' ? xmlEntry.tmdbOffset : xmlEntry.episodeOffset
-    if (typeof defaultSeason === 'number' && defaultSeason >= 0) {
-        const ep = epNum + globalOffset
-        return ep >= 1 ? { season: defaultSeason, episode: ep } : null
+    const DefaultSeason = Target === 'tmdb' ? XmlEntry.TmdbSeason : XmlEntry.DefaultTvdbSeason
+    const GlobalOffset = Target === 'tmdb' ? XmlEntry.TmdbOffset : XmlEntry.EpisodeOffset
+    if (typeof DefaultSeason === 'number' && DefaultSeason >= 0) {
+        const Ep = EpNum + GlobalOffset
+        return Ep >= 1 ? { Season: DefaultSeason, Episode: Ep } : null
     }
     return null
 }
 
-function BuildOrderedSegmentsFromAnimap(animapEntry, animapAnimeById) {
-    if (!animapEntry?.parts?.length) return { tvdbSegments: null, maxRegularEp: 0, tvdbId: null }
-    const pairs = []
-    let maxRegularEp = 0
-    let tvdbId = null
+function BuildOrderedSegmentsFromAnimap(AnimapEntry, AnimapAnimeById) {
+    if (!AnimapEntry?.parts?.length) return { TvdbSegments: null, MaxRegularEp: 0, TvdbId: null }
+    const Pairs = []
+    let MaxRegularEp = 0
+    let TvdbId = null
 
-    for (const part of animapEntry.parts) {
-        if (part.kind !== 'regular') continue
-        const anime = animapAnimeById.get(part.anidb_id)
-        if (!anime) continue
-        if (tvdbId === null && Number.isInteger(anime.tvdb_id) && anime.tvdb_id > 0) {
-            tvdbId = anime.tvdb_id
+    for (const Part of AnimapEntry.parts) {
+        if (Part.kind !== 'regular') continue
+        const Anime = AnimapAnimeById.get(Part.anidb_id)
+        if (!Anime) continue
+        if (TvdbId === null && Number.isInteger(Anime.tvdb_id) && Anime.tvdb_id > 0) {
+            TvdbId = Anime.tvdb_id
         }
-        const pStart = part.start ?? -Infinity
-        const pEnd = part.end ?? Infinity
+        const PartStart = Part.start ?? -Infinity
+        const PartEnd = Part.end ?? Infinity
 
-        for (const block of anime.episodes || []) {
-            if (block.kind !== 'regular') continue
-            const oStart = Math.max(block.start, pStart)
-            const oEnd = Math.min(block.end, pEnd)
-            if (oStart > oEnd) continue
-            if (oEnd > maxRegularEp) maxRegularEp = oEnd
+        for (const Block of Anime.episodes || []) {
+            if (Block.kind !== 'regular') continue
+            const OverlapStart = Math.max(Block.start, PartStart)
+            const OverlapEnd = Math.min(Block.end, PartEnd)
+            if (OverlapStart > OverlapEnd) continue
+            if (OverlapEnd > MaxRegularEp) MaxRegularEp = OverlapEnd
 
-            const tvdbEntry = Array.isArray(block.tvdb) && block.tvdb.length > 0 ? block.tvdb[0] : null
-            if (!tvdbEntry || !Number.isInteger(tvdbEntry.season) || tvdbEntry.season < 0) continue
+            const TvdbEntry = Array.isArray(Block.tvdb) && Block.tvdb.length > 0 ? Block.tvdb[0] : null
+            if (!TvdbEntry || !Number.isInteger(TvdbEntry.season) || TvdbEntry.season < 0) continue
 
-            for (let srcEp = oStart; srcEp <= oEnd; srcEp++) {
-                const blockOffset = srcEp - block.start
-                const tvdbEp = tvdbEntry.episode + blockOffset
-                if (Number.isInteger(tvdbEp) && tvdbEp >= 1) {
-                    pairs.push({ srcEp, season: tvdbEntry.season, episode: tvdbEp })
+            for (let SrcEp = OverlapStart; SrcEp <= OverlapEnd; SrcEp++) {
+                const BlockOffset = SrcEp - Block.start
+                const TvdbEp = TvdbEntry.episode + BlockOffset
+                if (Number.isInteger(TvdbEp) && TvdbEp >= 1) {
+                    Pairs.push({ SrcEp, Season: TvdbEntry.season, Episode: TvdbEp })
                 }
             }
         }
     }
 
     return {
-        tvdbSegments: CompressOrderedEpisodePairs(pairs),
-        maxRegularEp,
-        tvdbId
+        TvdbSegments: CompressOrderedEpisodePairs(Pairs),
+        MaxRegularEp,
+        TvdbId
     }
 }
 
-function BuildOrderedSegmentsFromXml(xmlEntry, Target, maxEpHint = 0) {
-    if (!xmlEntry) return null
-    const seasonField = Target === 'tmdb' ? 'tmdbSeason' : 'tvdbSeason'
-    let maxEp = maxEpHint || 0
-    let hasRule = false
+function BuildOrderedSegmentsFromXml(XmlEntry, Target, MaxEpHint = 0) {
+    if (!XmlEntry) return null
+    const SeasonField = Target === 'tmdb' ? 'TmdbSeason' : 'TvdbSeason'
+    let MaxEp = MaxEpHint || 0
+    let HasRule = false
 
-    for (const rule of xmlEntry.rules) {
-        if (rule.anidbSeason !== 1) continue
-        const dstSeason = rule[seasonField]
-        if (typeof dstSeason !== 'number' || dstSeason < 0) continue
-        hasRule = true
-        if (rule.end !== null && rule.end > maxEp) maxEp = rule.end
-        if (rule.start !== null && rule.start > maxEp) maxEp = rule.start
-        for (const p of rule.pairs) {
-            if (p.src > maxEp) maxEp = p.src
+    for (const Rule of XmlEntry.Rules) {
+        if (Rule.AnidbSeason !== 1) continue
+        const DstSeason = Rule[SeasonField]
+        if (typeof DstSeason !== 'number' || DstSeason < 0) continue
+        HasRule = true
+        if (Rule.End !== null && Rule.End > MaxEp) MaxEp = Rule.End
+        if (Rule.Start !== null && Rule.Start > MaxEp) MaxEp = Rule.Start
+        for (const Pair of Rule.Pairs) {
+            if (Pair.Src > MaxEp) MaxEp = Pair.Src
         }
     }
 
-    if (maxEp > 0) {
-        const pairs = []
-        for (let ep = 1; ep <= maxEp; ep++) {
-            const resolved = ResolveXmlRegularEpisode(xmlEntry, Target, ep)
-            if (resolved) pairs.push({ srcEp: ep, season: resolved.season, episode: resolved.episode })
+    if (MaxEp > 0) {
+        const Pairs = []
+        for (let Ep = 1; Ep <= MaxEp; Ep++) {
+            const Resolved = ResolveXmlRegularEpisode(XmlEntry, Target, Ep)
+            if (Resolved) Pairs.push({ SrcEp: Ep, Season: Resolved.Season, Episode: Resolved.Episode })
         }
-        const compressed = CompressOrderedEpisodePairs(pairs)
-        if (compressed) return compressed
+        const Compressed = CompressOrderedEpisodePairs(Pairs)
+        if (Compressed) return Compressed
     }
 
-    if (!hasRule) {
-        const defaultSeason = Target === 'tmdb' ? xmlEntry.tmdbSeason : xmlEntry.defaultTvdbSeason
-        const globalOffset = Target === 'tmdb' ? xmlEntry.tmdbOffset : xmlEntry.episodeOffset
-        if (typeof defaultSeason === 'number' && defaultSeason >= 0) {
-            return [{ Season: defaultSeason, Start: Math.max(1, 1 + globalOffset), End: null }]
+    if (!HasRule) {
+        const DefaultSeason = Target === 'tmdb' ? XmlEntry.TmdbSeason : XmlEntry.DefaultTvdbSeason
+        const GlobalOffset = Target === 'tmdb' ? XmlEntry.TmdbOffset : XmlEntry.EpisodeOffset
+        if (typeof DefaultSeason === 'number' && DefaultSeason >= 0) {
+            return [{ Season: DefaultSeason, Start: Math.max(1, 1 + GlobalOffset), End: null }]
         }
     }
 
     return null
 }
 
-function ExtractAnibridgeEpisodeSegments(subMap) {
-    if (!subMap || typeof subMap !== 'object') {
-        return { tmdbShowId: null, tmdbSegments: null, tvdbShowId: null, tvdbSegments: null }
+function ExtractAnibridgeEpisodeSegments(SubMap) {
+    if (!SubMap || typeof SubMap !== 'object') {
+        return { TmdbShowId: null, TmdbSegments: null, TvdbShowId: null, TvdbSegments: null }
     }
 
-    let tmdbShowId = null
-    let tvdbShowId = null
-    const tmdbRangeEntries = []
-    const tvdbRangeEntries = []
+    let TmdbShowId = null
+    let TvdbShowId = null
+    const TmdbRangeEntries = []
+    const TvdbRangeEntries = []
 
-    const subEntries = Object.entries(subMap).sort(([a], [b]) => a.localeCompare(b))
-    for (const [subKey, rangeObj] of subEntries) {
-        const parts = subKey.split(':')
-        const prefix = parts[0]
-        if (prefix !== 'tmdb_show' && prefix !== 'tvdb_show') continue
+    const SubEntries = Object.entries(SubMap).sort(([A], [B]) => A.localeCompare(B))
+    for (const [SubKey, RangeObj] of SubEntries) {
+        const Parts = SubKey.split(':')
+        const Prefix = Parts[0]
+        if (Prefix !== 'tmdb_show' && Prefix !== 'tvdb_show') continue
 
-        const showId = ToPositiveInt(parts[1])
-        const seasonMatch = parts[2]?.match(/^s(\d+)$/i)
-        if (showId === null || !seasonMatch || !rangeObj || typeof rangeObj !== 'object') continue
+        const ShowId = ToPositiveInt(Parts[1])
+        const SeasonMatch = Parts[2]?.match(/^s(\d+)$/i)
+        if (ShowId === null || !SeasonMatch || !RangeObj || typeof RangeObj !== 'object') continue
 
-        const season = Number(seasonMatch[1])
-        if (prefix === 'tmdb_show') {
-            if (tmdbShowId === null) tmdbShowId = showId
-            if (showId === tmdbShowId) {
-                for (const [lhs, rhs] of Object.entries(rangeObj)) {
-                    tmdbRangeEntries.push({ season, lhs, rhs })
+        const Season = Number(SeasonMatch[1])
+        if (Prefix === 'tmdb_show') {
+            if (TmdbShowId === null) TmdbShowId = ShowId
+            if (ShowId === TmdbShowId) {
+                for (const [Lhs, Rhs] of Object.entries(RangeObj)) {
+                    TmdbRangeEntries.push({ Season, Lhs, Rhs })
                 }
             }
         } else {
-            if (tvdbShowId === null) tvdbShowId = showId
-            if (showId === tvdbShowId) {
-                for (const [lhs, rhs] of Object.entries(rangeObj)) {
-                    tvdbRangeEntries.push({ season, lhs, rhs })
+            if (TvdbShowId === null) TvdbShowId = ShowId
+            if (ShowId === TvdbShowId) {
+                for (const [Lhs, Rhs] of Object.entries(RangeObj)) {
+                    TvdbRangeEntries.push({ Season, Lhs, Rhs })
                 }
             }
         }
     }
 
     return {
-        tmdbShowId,
-        tmdbSegments: BuildOrderedAnibridgeSegments(tmdbRangeEntries),
-        tvdbShowId,
-        tvdbSegments: BuildOrderedAnibridgeSegments(tvdbRangeEntries)
+        TmdbShowId,
+        TmdbSegments: BuildOrderedAnibridgeSegments(TmdbRangeEntries),
+        TvdbShowId,
+        TvdbSegments: BuildOrderedAnibridgeSegments(TvdbRangeEntries)
     }
 }
 
@@ -515,121 +515,121 @@ function ExtractAnibridgeEpisodeSegments(subMap) {
  * TMDB order: Anime-Lists XML -> Fribb -> AniBridge fallback.
  * Movies are skipped because they do not use season mappings.
  */
-export function ApplyOrderedSeasonSegments(entries, animapData, xmlText, anibridgeData = null) {
-    const animapByAl = new Map()
-    const animapByMal = new Map()
-    const animapByAnidb = new Map()
-    const animapAnimeById = new Map()
+export function ApplyOrderedSeasonSegments(Entries, AnimapData, XmlText, AnibridgeData = null) {
+    const AnimapByAl = new Map()
+    const AnimapByMal = new Map()
+    const AnimapByAnidb = new Map()
+    const AnimapAnimeById = new Map()
 
-    if (animapData) {
-        for (const a of animapData.anime || []) {
-            animapAnimeById.set(a.anidb_id, a)
+    if (AnimapData) {
+        for (const AnimeItem of AnimapData.anime || []) {
+            AnimapAnimeById.set(AnimeItem.anidb_id, AnimeItem)
         }
-        for (const e of animapData.entries || []) {
-            if (e.anilist_id) animapByAl.set(e.anilist_id, e)
-            for (const malId of e.ids?.mal || []) {
-                if (!animapByMal.has(malId)) animapByMal.set(malId, e)
+        for (const AnimapItem of AnimapData.entries || []) {
+            if (AnimapItem.anilist_id) AnimapByAl.set(AnimapItem.anilist_id, AnimapItem)
+            for (const MalId of AnimapItem.ids?.mal || []) {
+                if (!AnimapByMal.has(MalId)) AnimapByMal.set(MalId, AnimapItem)
             }
-            for (const adbId of e.ids?.anidb || []) {
-                if (!animapByAnidb.has(adbId)) animapByAnidb.set(adbId, e)
+            for (const AdbId of AnimapItem.ids?.anidb || []) {
+                if (!AnimapByAnidb.has(AdbId)) AnimapByAnidb.set(AdbId, AnimapItem)
             }
         }
     }
 
-    const xmlByAnidb = ParseAnimeListsXml(xmlText)
-    const hasAnibridge = anibridgeData && typeof anibridgeData === 'object'
-    let tvdbFromAnimap = 0
-    let tvdbFromXml = 0
-    let tvdbFromFribb = 0
-    let tvdbFromAnibridge = 0
-    let tmdbFromXml = 0
-    let tmdbFromFribb = 0
-    let tmdbFromAnibridge = 0
+    const XmlByAnidb = ParseAnimeListsXml(XmlText)
+    const HasAnibridge = AnibridgeData && typeof AnibridgeData === 'object'
+    let TvdbFromAnimap = 0
+    let TvdbFromXml = 0
+    let TvdbFromFribb = 0
+    let TvdbFromAnibridge = 0
+    let TmdbFromXml = 0
+    let TmdbFromFribb = 0
+    let TmdbFromAnibridge = 0
 
-    for (const Entry of entries) {
+    for (const Entry of Entries) {
         if (Entry.Type === 'Movie') continue
 
-        const animapEntry =
-            (Entry.AniListId && animapByAl.get(Entry.AniListId)) ||
-            (Entry.MyAnimeListId && animapByMal.get(Entry.MyAnimeListId)) ||
-            (Entry.AniDbId && animapByAnidb.get(Entry.AniDbId)) ||
+        const AnimapEntry =
+            (Entry.AniListId && AnimapByAl.get(Entry.AniListId)) ||
+            (Entry.MyAnimeListId && AnimapByMal.get(Entry.MyAnimeListId)) ||
+            (Entry.AniDbId && AnimapByAnidb.get(Entry.AniDbId)) ||
             null
 
-        const xmlEntry = Entry.AniDbId ? xmlByAnidb.get(Entry.AniDbId) : null
-        let maxRegularEp = 0
-        let tvdbSet = false
-        let tmdbSet = false
+        const XmlEntry = Entry.AniDbId ? XmlByAnidb.get(Entry.AniDbId) : null
+        let MaxRegularEp = 0
+        let TvdbSet = false
+        let TmdbSet = false
 
-        if (animapEntry) {
-            const { tvdbSegments, maxRegularEp: animapMax, tvdbId } = BuildOrderedSegmentsFromAnimap(animapEntry, animapAnimeById)
-            maxRegularEp = animapMax
-            const tvdbCompatible = !Entry.TvdbId || !tvdbId || Entry.TvdbId === tvdbId
-            if (tvdbSegments && tvdbCompatible) {
-                Entry.TvdbSeason = tvdbSegments
-                tvdbFromAnimap++
-                tvdbSet = true
+        if (AnimapEntry) {
+            const { TvdbSegments, MaxRegularEp: AnimapMax, TvdbId } = BuildOrderedSegmentsFromAnimap(AnimapEntry, AnimapAnimeById)
+            MaxRegularEp = AnimapMax
+            const TvdbCompatible = !Entry.TvdbId || !TvdbId || Entry.TvdbId === TvdbId
+            if (TvdbSegments && TvdbCompatible) {
+                Entry.TvdbSeason = TvdbSegments
+                TvdbFromAnimap++
+                TvdbSet = true
             }
         }
 
-        if (xmlEntry) {
-            const currentTvdb = Entry._meta?.tvdbShowId ?? Entry.TvdbId
-            const xmlTvdbCompatible = !currentTvdb || !xmlEntry.tvdbId || currentTvdb === xmlEntry.tvdbId
-            if (xmlTvdbCompatible && !tvdbSet) {
-                const xmlTvdbSegments = BuildOrderedSegmentsFromXml(xmlEntry, 'tvdb', maxRegularEp)
-                if (xmlTvdbSegments) {
-                    Entry.TvdbSeason = xmlTvdbSegments
-                    tvdbFromXml++
-                    tvdbSet = true
+        if (XmlEntry) {
+            const CurrentTvdb = Entry._Meta?.TvdbShowId ?? Entry.TvdbId
+            const XmlTvdbCompatible = !CurrentTvdb || !XmlEntry.TvdbId || CurrentTvdb === XmlEntry.TvdbId
+            if (XmlTvdbCompatible && !TvdbSet) {
+                const XmlTvdbSegments = BuildOrderedSegmentsFromXml(XmlEntry, 'tvdb', MaxRegularEp)
+                if (XmlTvdbSegments) {
+                    Entry.TvdbSeason = XmlTvdbSegments
+                    TvdbFromXml++
+                    TvdbSet = true
                 }
             }
 
-            const currentTmdb = Entry._meta?.tmdbShowId ?? Entry.TmdbId
-            const xmlTmdbCompatible = !currentTmdb || !xmlEntry.tmdbTvId || currentTmdb === xmlEntry.tmdbTvId
-            if (xmlTmdbCompatible && xmlEntry.tmdbTvId) {
-                const xmlTmdbSegments = BuildOrderedSegmentsFromXml(xmlEntry, 'tmdb', maxRegularEp)
-                if (xmlTmdbSegments) {
-                    Entry.TmdbSeason = xmlTmdbSegments
-                    tmdbFromXml++
-                    tmdbSet = true
+            const CurrentTmdb = Entry._Meta?.TmdbShowId ?? Entry.TmdbId
+            const XmlTmdbCompatible = !CurrentTmdb || !XmlEntry.TmdbTvId || CurrentTmdb === XmlEntry.TmdbTvId
+            if (XmlTmdbCompatible && XmlEntry.TmdbTvId) {
+                const XmlTmdbSegments = BuildOrderedSegmentsFromXml(XmlEntry, 'tmdb', MaxRegularEp)
+                if (XmlTmdbSegments) {
+                    Entry.TmdbSeason = XmlTmdbSegments
+                    TmdbFromXml++
+                    TmdbSet = true
                 }
             }
         }
 
-        const hasFribbTvdb = !tvdbSet && Array.isArray(Entry.TvdbSeason) && Entry.TvdbSeason.length > 0
-        const hasFribbTmdb = !tmdbSet && Array.isArray(Entry.TmdbSeason) && Entry.TmdbSeason.length > 0
-        if (hasFribbTvdb) tvdbFromFribb++
-        if (hasFribbTmdb) tmdbFromFribb++
+        const HasFribbTvdb = !TvdbSet && Array.isArray(Entry.TvdbSeason) && Entry.TvdbSeason.length > 0
+        const HasFribbTmdb = !TmdbSet && Array.isArray(Entry.TmdbSeason) && Entry.TmdbSeason.length > 0
+        if (HasFribbTvdb) TvdbFromFribb++
+        if (HasFribbTmdb) TmdbFromFribb++
 
-        const needsTvdb = !tvdbSet && !hasFribbTvdb
-        const needsTmdb = !tmdbSet && !hasFribbTmdb
+        const NeedsTvdb = !TvdbSet && !HasFribbTvdb
+        const NeedsTmdb = !TmdbSet && !HasFribbTmdb
 
-        if (hasAnibridge && (needsTvdb || needsTmdb)) {
-            const abSub =
-                (Entry.AniListId && anibridgeData[`anilist:${Entry.AniListId}`]) ||
-                (Entry.MyAnimeListId && anibridgeData[`mal:${Entry.MyAnimeListId}`]) ||
-                (Entry.AniDbId && anibridgeData[`anidb:${Entry.AniDbId}:R`]) ||
+        if (HasAnibridge && (NeedsTvdb || NeedsTmdb)) {
+            const AbSub =
+                (Entry.AniListId && AnibridgeData[`anilist:${Entry.AniListId}`]) ||
+                (Entry.MyAnimeListId && AnibridgeData[`mal:${Entry.MyAnimeListId}`]) ||
+                (Entry.AniDbId && AnibridgeData[`anidb:${Entry.AniDbId}:R`]) ||
                 null
 
-            if (abSub) {
-                const { tmdbShowId, tmdbSegments, tvdbShowId, tvdbSegments } = ExtractAnibridgeEpisodeSegments(abSub)
-                const currentTvdb = Entry._meta?.tvdbShowId ?? Entry.TvdbId
-                const abTvdbCompatible = !currentTvdb || !tvdbShowId || currentTvdb === tvdbShowId
-                if (needsTvdb && tvdbSegments && abTvdbCompatible) {
-                    Entry.TvdbSeason = tvdbSegments
-                    tvdbFromAnibridge++
+            if (AbSub) {
+                const { TmdbShowId, TmdbSegments, TvdbShowId, TvdbSegments } = ExtractAnibridgeEpisodeSegments(AbSub)
+                const CurrentTvdb = Entry._Meta?.TvdbShowId ?? Entry.TvdbId
+                const AbTvdbCompatible = !CurrentTvdb || !TvdbShowId || CurrentTvdb === TvdbShowId
+                if (NeedsTvdb && TvdbSegments && AbTvdbCompatible) {
+                    Entry.TvdbSeason = TvdbSegments
+                    TvdbFromAnibridge++
                 }
 
-                const currentTmdb = Entry._meta?.tmdbShowId ?? Entry.TmdbId
-                const abTmdbCompatible = !currentTmdb || !tmdbShowId || currentTmdb === tmdbShowId
-                if (needsTmdb && tmdbSegments && abTmdbCompatible) {
-                    Entry.TmdbSeason = tmdbSegments
-                    tmdbFromAnibridge++
+                const CurrentTmdb = Entry._Meta?.TmdbShowId ?? Entry.TmdbId
+                const AbTmdbCompatible = !CurrentTmdb || !TmdbShowId || CurrentTmdb === TmdbShowId
+                if (NeedsTmdb && TmdbSegments && AbTmdbCompatible) {
+                    Entry.TmdbSeason = TmdbSegments
+                    TmdbFromAnibridge++
                 }
             }
         }
     }
 
-    console.log(`Ordered season segments updated: TVDB=${tvdbFromAnimap} (animap) + ${tvdbFromXml} (XML) + ${tvdbFromFribb} (Fribb) + ${tvdbFromAnibridge} (AniBridge), TMDB=${tmdbFromXml} (XML) + ${tmdbFromFribb} (Fribb) + ${tmdbFromAnibridge} (AniBridge).`)
+    console.log(`Ordered season segments updated: TVDB=${TvdbFromAnimap} (animap) + ${TvdbFromXml} (XML) + ${TvdbFromFribb} (Fribb) + ${TvdbFromAnibridge} (AniBridge), TMDB=${TmdbFromXml} (XML) + ${TmdbFromFribb} (Fribb) + ${TmdbFromAnibridge} (AniBridge).`)
 }
 
 // --- Ongoing schedule helpers (AnimeSchedules sub.json) ---
@@ -637,54 +637,54 @@ export function ApplyOrderedSeasonSegments(entries, animapData, xmlText, anibrid
 /**
  * Collects AniList IDs listed in AnimeSchedules sub.json ({ AniListId, MyAnimeListId, Sub }, skipping trailing LastUpdated).
  */
-export function CollectOngoingAniListIds(subList) {
-    const ongoingIds = new Set()
-    if (!Array.isArray(subList)) return ongoingIds
-    for (const Item of subList) {
+export function CollectOngoingAniListIds(SubList) {
+    const OngoingIds = new Set()
+    if (!Array.isArray(SubList)) return OngoingIds
+    for (const Item of SubList) {
         if (!Item || typeof Item !== 'object' || 'LastUpdated' in Item) continue
-        const alId = ToPositiveInt(Item.AniListId)
-        if (alId !== null) ongoingIds.add(alId)
+        const AlId = ToPositiveInt(Item.AniListId)
+        if (AlId !== null) OngoingIds.add(AlId)
     }
-    return ongoingIds
+    return OngoingIds
 }
 
-export function ApplyOngoingOpenEnds(entries, ongoingAnilistIds) {
-    if (!ongoingAnilistIds || ongoingAnilistIds.size === 0) return { matched: 0, tvdbUpdated: 0, tmdbUpdated: 0 }
-    let matched = 0
-    let tvdbUpdated = 0
-    let tmdbUpdated = 0
+export function ApplyOngoingOpenEnds(Entries, OngoingAnilistIds) {
+    if (!OngoingAnilistIds || OngoingAnilistIds.size === 0) return { Matched: 0, TvdbUpdated: 0, TmdbUpdated: 0 }
+    let Matched = 0
+    let TvdbUpdated = 0
+    let TmdbUpdated = 0
 
-    for (const Entry of entries) {
+    for (const Entry of Entries) {
         if (Entry.Type === 'Movie') continue
-        const alId = ToPositiveInt(Entry.AniListId)
-        if (alId === null || !ongoingAnilistIds.has(alId)) continue
-        matched++
+        const AlId = ToPositiveInt(Entry.AniListId)
+        if (AlId === null || !OngoingAnilistIds.has(AlId)) continue
+        Matched++
 
         if (Array.isArray(Entry.TvdbSeason) && Entry.TvdbSeason.length > 0) {
-            const lastIdx = Entry.TvdbSeason.length - 1
-            if (Entry.TvdbSeason[lastIdx].End !== null) {
+            const LastIdx = Entry.TvdbSeason.length - 1
+            if (Entry.TvdbSeason[LastIdx].End !== null) {
                 Entry.TvdbSeason = [
-                    ...Entry.TvdbSeason.slice(0, lastIdx),
-                    { ...Entry.TvdbSeason[lastIdx], End: null }
+                    ...Entry.TvdbSeason.slice(0, LastIdx),
+                    { ...Entry.TvdbSeason[LastIdx], End: null }
                 ]
-                tvdbUpdated++
+                TvdbUpdated++
             }
         }
 
         if (Array.isArray(Entry.TmdbSeason) && Entry.TmdbSeason.length > 0) {
-            const lastIdx = Entry.TmdbSeason.length - 1
-            if (Entry.TmdbSeason[lastIdx].End !== null) {
+            const LastIdx = Entry.TmdbSeason.length - 1
+            if (Entry.TmdbSeason[LastIdx].End !== null) {
                 Entry.TmdbSeason = [
-                    ...Entry.TmdbSeason.slice(0, lastIdx),
-                    { ...Entry.TmdbSeason[lastIdx], End: null }
+                    ...Entry.TmdbSeason.slice(0, LastIdx),
+                    { ...Entry.TmdbSeason[LastIdx], End: null }
                 ]
-                tmdbUpdated++
+                TmdbUpdated++
             }
         }
     }
 
-    console.log(`Ongoing schedules matched (AniList ID only): ${matched} entries (TVDB End->null: ${tvdbUpdated}, TMDB End->null: ${tmdbUpdated}).`)
-    return { matched, tvdbUpdated, tmdbUpdated }
+    console.log(`Ongoing schedules matched (AniList ID only): ${Matched} entries (TVDB End->null: ${TvdbUpdated}, TMDB End->null: ${TmdbUpdated}).`)
+    return { Matched, TvdbUpdated, TmdbUpdated }
 }
 
 // --- In-memory mapping store & cross-ID deduplication ---
@@ -718,12 +718,12 @@ function CreateEmptyRecord() {
         Type: null,
         TvdbSeason: null,
         TmdbSeason: null,
-        _meta: {
-            tmdbShowId: null,
-            tmdbMovieId: null,
-            tvdbShowId: null,
-            tvdbMovieId: null,
-            fribbType: null
+        _Meta: {
+            TmdbShowId: null,
+            TmdbMovieId: null,
+            TvdbShowId: null,
+            TvdbMovieId: null,
+            FribbType: null
         }
     }
 }
@@ -734,12 +734,12 @@ function CreateEmptyRecord() {
  */
 export class MappingStore {
     Entries = []
-    Indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+    Indexes = new Map(UNIQUE_ID_KEYS.map(Key => [Key, new Map()]))
     SecondaryQueue = []
 
     QueueSecondary(Candidate) {
         if (!Candidate || Candidate.AniListId !== null || Candidate.MyAnimeListId !== null) return
-        if (SECONDARY_UNIQUE_KEYS.some(key => Candidate[key] !== null && Candidate[key] !== undefined)) {
+        if (SECONDARY_UNIQUE_KEYS.some(Key => Candidate[Key] !== null && Candidate[Key] !== undefined)) {
             this.SecondaryQueue.push(Candidate)
         }
     }
@@ -754,39 +754,39 @@ export class MappingStore {
         return false
     }
 
-    FindMatch(Candidate, allowedKeys = CORE_MATCH_KEYS) {
-        for (const key of allowedKeys) {
-            const val = Candidate[key]
-            if (val === null || val === undefined) continue
-            const found = this.Indexes.get(key).get(val)
-            if (found && !this.HasConflict(found, Candidate)) {
-                return found
+    FindMatch(Candidate, AllowedKeys = CORE_MATCH_KEYS) {
+        for (const Key of AllowedKeys) {
+            const Val = Candidate[Key]
+            if (Val === null || Val === undefined) continue
+            const Found = this.Indexes.get(Key).get(Val)
+            if (Found && !this.HasConflict(Found, Candidate)) {
+                return Found
             }
         }
         return null
     }
 
     IndexRecord(Record) {
-        for (const key of UNIQUE_ID_KEYS) {
-            const val = Record[key]
-            if (val !== null && val !== undefined) {
-                const map = this.Indexes.get(key)
-                if (!map.has(val)) {
-                    map.set(val, Record)
+        for (const Key of UNIQUE_ID_KEYS) {
+            const Val = Record[Key]
+            if (Val !== null && Val !== undefined) {
+                const IndexMap = this.Indexes.get(Key)
+                if (!IndexMap.has(Val)) {
+                    IndexMap.set(Val, Record)
                 }
             }
         }
     }
 
-    Merge(Candidate, { matchKeys = CORE_MATCH_KEYS, createIfMissing = true } = {}) {
-        let Target = this.FindMatch(Candidate, matchKeys)
+    Merge(Candidate, { MatchKeys = CORE_MATCH_KEYS, CreateIfMissing = true } = {}) {
+        let Target = this.FindMatch(Candidate, MatchKeys)
         if (!Target) {
-            if (!createIfMissing) return null
+            if (!CreateIfMissing) return null
             Target = CreateEmptyRecord()
             this.Entries.push(Target)
         }
 
-        const scalarFields = [
+        const ScalarFields = [
             'AniListId',
             'MyAnimeListId',
             'AniDbId',
@@ -814,9 +814,9 @@ export class MappingStore {
             'Type'
         ]
 
-        for (const field of scalarFields) {
-            if (Target[field] === null && Candidate[field] !== null && Candidate[field] !== undefined) {
-                Target[field] = Candidate[field]
+        for (const Field of ScalarFields) {
+            if (Target[Field] === null && Candidate[Field] !== null && Candidate[Field] !== undefined) {
+                Target[Field] = Candidate[Field]
             }
         }
 
@@ -827,10 +827,10 @@ export class MappingStore {
             Target.TmdbSeason = Candidate.TmdbSeason
         }
 
-        if (Candidate._meta) {
-            for (const mk of ['tmdbShowId', 'tmdbMovieId', 'tvdbShowId', 'tvdbMovieId', 'fribbType']) {
-                if (Target._meta[mk] === null && Candidate._meta[mk] !== null && Candidate._meta[mk] !== undefined) {
-                    Target._meta[mk] = Candidate._meta[mk]
+        if (Candidate._Meta) {
+            for (const MetaKey of ['TmdbShowId', 'TmdbMovieId', 'TvdbShowId', 'TvdbMovieId', 'FribbType']) {
+                if (Target._Meta[MetaKey] === null && Candidate._Meta[MetaKey] !== null && Candidate._Meta[MetaKey] !== undefined) {
+                    Target._Meta[MetaKey] = Candidate._Meta[MetaKey]
                 }
             }
         }
@@ -843,132 +843,132 @@ export class MappingStore {
      * Merges stranded conflict-free records that share AniListId or MyAnimeListId only.
      */
     Consolidate() {
-        const countFields = rec => {
-            let score = 0
-            for (const key of Object.keys(rec)) {
-                if (key === '_meta') continue
-                if (rec[key] !== null && rec[key] !== undefined) score++
+        const CountFields = Rec => {
+            let Score = 0
+            for (const Key of Object.keys(Rec)) {
+                if (Key === '_Meta') continue
+                if (Rec[Key] !== null && Rec[Key] !== undefined) Score++
             }
-            return score
+            return Score
         }
 
-        const mergeInto = (keep, drop) => {
-            for (const field of Object.keys(keep)) {
-                if (field === '_meta') continue
-                if (keep[field] === null && drop[field] !== null && drop[field] !== undefined) {
-                    keep[field] = drop[field]
+        const MergeInto = (Keep, Drop) => {
+            for (const Field of Object.keys(Keep)) {
+                if (Field === '_Meta') continue
+                if (Keep[Field] === null && Drop[Field] !== null && Drop[Field] !== undefined) {
+                    Keep[Field] = Drop[Field]
                 }
             }
-            if (drop._meta) {
-                for (const mk of ['tmdbShowId', 'tmdbMovieId', 'tvdbShowId', 'tvdbMovieId', 'fribbType']) {
-                    if (keep._meta[mk] === null && drop._meta[mk] !== null && drop._meta[mk] !== undefined) {
-                        keep._meta[mk] = drop._meta[mk]
+            if (Drop._Meta) {
+                for (const MetaKey of ['TmdbShowId', 'TmdbMovieId', 'TvdbShowId', 'TvdbMovieId', 'FribbType']) {
+                    if (Keep._Meta[MetaKey] === null && Drop._Meta[MetaKey] !== null && Drop._Meta[MetaKey] !== undefined) {
+                        Keep._Meta[MetaKey] = Drop._Meta[MetaKey]
                     }
                 }
             }
         }
 
-        const removed = new Set()
-        let mergedCount = 0
-        let passMerged = true
+        const Removed = new Set()
+        let MergedCount = 0
+        let PassMerged = true
 
-        while (passMerged) {
-            passMerged = false
-            const indicesByKeyVal = new Map(CORE_MATCH_KEYS.map(k => [k, new Map()]))
-            const addIdx = (rec, idx) => {
-                for (const key of CORE_MATCH_KEYS) {
-                    const val = rec[key]
-                    if (val === null || val === undefined) continue
-                    const map = indicesByKeyVal.get(key)
-                    let list = map.get(val)
-                    if (!list) {
-                        list = []
-                        map.set(val, list)
+        while (PassMerged) {
+            PassMerged = false
+            const IndicesByKeyVal = new Map(CORE_MATCH_KEYS.map(Key => [Key, new Map()]))
+            const AddIdx = (Rec, Idx) => {
+                for (const Key of CORE_MATCH_KEYS) {
+                    const Val = Rec[Key]
+                    if (Val === null || Val === undefined) continue
+                    const IndexMap = IndicesByKeyVal.get(Key)
+                    let List = IndexMap.get(Val)
+                    if (!List) {
+                        List = []
+                        IndexMap.set(Val, List)
                     }
-                    if (!list.includes(idx)) list.push(idx)
+                    if (!List.includes(Idx)) List.push(Idx)
                 }
             }
 
-            for (let i = 0; i < this.Entries.length; i++) {
-                if (removed.has(i)) continue
-                const rec = this.Entries[i]
-                let targetIdx = null
+            for (let I = 0; I < this.Entries.length; I++) {
+                if (Removed.has(I)) continue
+                const Rec = this.Entries[I]
+                let TargetIdx = null
 
-                for (const key of CORE_MATCH_KEYS) {
-                    const val = rec[key]
-                    if (val === null || val === undefined) continue
-                    const existingList = indicesByKeyVal.get(key).get(val)
-                    if (!existingList) continue
-                    for (const existingIdx of existingList) {
-                        if (existingIdx !== i && !removed.has(existingIdx) && !this.HasConflict(this.Entries[existingIdx], rec)) {
-                            targetIdx = existingIdx
+                for (const Key of CORE_MATCH_KEYS) {
+                    const Val = Rec[Key]
+                    if (Val === null || Val === undefined) continue
+                    const ExistingList = IndicesByKeyVal.get(Key).get(Val)
+                    if (!ExistingList) continue
+                    for (const ExistingIdx of ExistingList) {
+                        if (ExistingIdx !== I && !Removed.has(ExistingIdx) && !this.HasConflict(this.Entries[ExistingIdx], Rec)) {
+                            TargetIdx = ExistingIdx
                             break
                         }
                     }
-                    if (targetIdx !== null) break
+                    if (TargetIdx !== null) break
                 }
 
-                if (targetIdx !== null) {
-                    const a = this.Entries[targetIdx]
-                    const b = rec
-                    if (countFields(b) > countFields(a)) {
-                        mergeInto(b, a)
-                        removed.add(targetIdx)
-                        addIdx(b, i)
+                if (TargetIdx !== null) {
+                    const A = this.Entries[TargetIdx]
+                    const B = Rec
+                    if (CountFields(B) > CountFields(A)) {
+                        MergeInto(B, A)
+                        Removed.add(TargetIdx)
+                        AddIdx(B, I)
                     } else {
-                        mergeInto(a, b)
-                        removed.add(i)
-                        addIdx(a, targetIdx)
+                        MergeInto(A, B)
+                        Removed.add(I)
+                        AddIdx(A, TargetIdx)
                     }
-                    mergedCount++
-                    passMerged = true
+                    MergedCount++
+                    PassMerged = true
                     continue
                 }
 
-                addIdx(rec, i)
+                AddIdx(Rec, I)
             }
         }
 
-        if (mergedCount > 0) {
-            this.Entries = this.Entries.filter((_, idx) => !removed.has(idx))
-            this.Indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
-            for (const rec of this.Entries) {
-                this.IndexRecord(rec)
+        if (MergedCount > 0) {
+            this.Entries = this.Entries.filter((_, Idx) => !Removed.has(Idx))
+            this.Indexes = new Map(UNIQUE_ID_KEYS.map(Key => [Key, new Map()]))
+            for (const Rec of this.Entries) {
+                this.IndexRecord(Rec)
             }
         }
 
-        return mergedCount
+        return MergedCount
     }
 
     /**
      * Safely enriches existing AniList/MAL entries using queued records that have
      * neither AniListId nor MyAnimeListId. Matches across all 17 secondary unique
      * IDs (never show-level IDs) only when a value belongs to strictly 1 entry
-     * and all matching IDs agree on the exact same row (createIfMissing: false).
+     * and all matching IDs agree on the exact same row (CreateIfMissing: false).
      */
     EnrichBySecondaryIds() {
         if (this.SecondaryQueue.length === 0) {
-            return { enrichedEntries: 0, filledFields: 0, skipped: 0 }
+            return { EnrichedEntries: 0, FilledFields: 0, Skipped: 0 }
         }
 
-        const uniqueMap = new Map(SECONDARY_UNIQUE_KEYS.map(k => [k, new Map()]))
-        const countsMap = new Map(SECONDARY_UNIQUE_KEYS.map(k => [k, new Map()]))
-        for (const rec of this.Entries) {
-            for (const key of SECONDARY_UNIQUE_KEYS) {
-                const val = rec[key]
-                if (val === null || val === undefined) continue
-                const cMap = countsMap.get(key)
-                const count = (cMap.get(val) || 0) + 1
-                cMap.set(val, count)
-                if (count === 1) {
-                    uniqueMap.get(key).set(val, rec)
+        const UniqueMap = new Map(SECONDARY_UNIQUE_KEYS.map(Key => [Key, new Map()]))
+        const CountsMap = new Map(SECONDARY_UNIQUE_KEYS.map(Key => [Key, new Map()]))
+        for (const Rec of this.Entries) {
+            for (const Key of SECONDARY_UNIQUE_KEYS) {
+                const Val = Rec[Key]
+                if (Val === null || Val === undefined) continue
+                const CountMap = CountsMap.get(Key)
+                const Count = (CountMap.get(Val) || 0) + 1
+                CountMap.set(Val, Count)
+                if (Count === 1) {
+                    UniqueMap.get(Key).set(Val, Rec)
                 } else {
-                    uniqueMap.get(key).delete(val)
+                    UniqueMap.get(Key).delete(Val)
                 }
             }
         }
 
-        const fillFields = [
+        const FillFields = [
             ...SECONDARY_UNIQUE_KEYS,
             'TmdbId',
             'TvdbId',
@@ -977,133 +977,133 @@ export class MappingStore {
             'ShoboiId'
         ]
 
-        const enrichedSet = new Set()
-        let filledFields = 0
-        let skipped = 0
+        const EnrichedSet = new Set()
+        let FilledFields = 0
+        let Skipped = 0
 
-        for (const cand of this.SecondaryQueue) {
-            if (cand.AniListId !== null || cand.MyAnimeListId !== null) continue
+        for (const Cand of this.SecondaryQueue) {
+            if (Cand.AniListId !== null || Cand.MyAnimeListId !== null) continue
 
-            const matchedTargets = new Set()
-            let ambiguous = false
+            const MatchedTargets = new Set()
+            let Ambiguous = false
 
-            for (const key of SECONDARY_UNIQUE_KEYS) {
-                const val = cand[key]
-                if (val === null || val === undefined) continue
-                const count = countsMap.get(key).get(val) || 0
-                if (count > 1) {
-                    ambiguous = true
+            for (const Key of SECONDARY_UNIQUE_KEYS) {
+                const Val = Cand[Key]
+                if (Val === null || Val === undefined) continue
+                const Count = CountsMap.get(Key).get(Val) || 0
+                if (Count > 1) {
+                    Ambiguous = true
                     break
                 }
-                if (count === 1) {
-                    matchedTargets.add(uniqueMap.get(key).get(val))
+                if (Count === 1) {
+                    MatchedTargets.add(UniqueMap.get(Key).get(Val))
                 }
             }
 
-            if (ambiguous || matchedTargets.size !== 1) {
-                if (ambiguous || matchedTargets.size > 1) skipped++
+            if (Ambiguous || MatchedTargets.size !== 1) {
+                if (Ambiguous || MatchedTargets.size > 1) Skipped++
                 continue
             }
 
-            const target = matchedTargets.values().next().value
-            let changedHere = 0
-            for (const field of fillFields) {
-                if (target[field] === null && cand[field] !== null && cand[field] !== undefined) {
-                    target[field] = cand[field]
-                    changedHere++
+            const Target = MatchedTargets.values().next().value
+            let ChangedHere = 0
+            for (const Field of FillFields) {
+                if (Target[Field] === null && Cand[Field] !== null && Cand[Field] !== undefined) {
+                    Target[Field] = Cand[Field]
+                    ChangedHere++
                 }
             }
-            if (cand._meta && target._meta) {
-                for (const mk of ['tmdbShowId', 'tmdbMovieId', 'tvdbShowId', 'tvdbMovieId', 'fribbType']) {
-                    if (target._meta[mk] === null && cand._meta[mk] !== null && cand._meta[mk] !== undefined) {
-                        target._meta[mk] = cand._meta[mk]
+            if (Cand._Meta && Target._Meta) {
+                for (const MetaKey of ['TmdbShowId', 'TmdbMovieId', 'TvdbShowId', 'TvdbMovieId', 'FribbType']) {
+                    if (Target._Meta[MetaKey] === null && Cand._Meta[MetaKey] !== null && Cand._Meta[MetaKey] !== undefined) {
+                        Target._Meta[MetaKey] = Cand._Meta[MetaKey]
                     }
                 }
             }
 
-            if (changedHere > 0) {
-                enrichedSet.add(target)
-                filledFields += changedHere
-                for (const key of SECONDARY_UNIQUE_KEYS) {
-                    const val = target[key]
-                    if (val === null || val === undefined) continue
-                    const cMap = countsMap.get(key)
-                    if (!cMap.has(val)) {
-                        cMap.set(val, 1)
-                        uniqueMap.get(key).set(val, target)
+            if (ChangedHere > 0) {
+                EnrichedSet.add(Target)
+                FilledFields += ChangedHere
+                for (const Key of SECONDARY_UNIQUE_KEYS) {
+                    const Val = Target[Key]
+                    if (Val === null || Val === undefined) continue
+                    const CountMap = CountsMap.get(Key)
+                    if (!CountMap.has(Val)) {
+                        CountMap.set(Val, 1)
+                        UniqueMap.get(Key).set(Val, Target)
                     }
                 }
             }
         }
 
-        if (filledFields > 0) {
+        if (FilledFields > 0) {
             RebuildStoreIndexes(this)
         }
         this.SecondaryQueue = []
 
-        console.log(`Secondary-ID enrichment (no AL/MAL in source): enriched ${enrichedSet.size} entries (+${filledFields} missing fields), skipped ${skipped} ambiguous/conflicting candidates.`)
-        return { enrichedEntries: enrichedSet.size, filledFields, skipped }
+        console.log(`Secondary-ID enrichment (no AL/MAL in source): enriched ${EnrichedSet.size} entries (+${FilledFields} missing fields), skipped ${Skipped} ambiguous/conflicting candidates.`)
+        return { EnrichedEntries: EnrichedSet.size, FilledFields, Skipped }
     }
 }
 
 // --- Upstream source processors (merged in priority order) ---
 
-function BuildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtractor) {
-    const groups = new Map()
+function BuildFribbOffsetMap(FribbList, IdExtractor, SeasonExtractor, OffsetExtractor) {
+    const Groups = new Map()
 
-    for (let i = 0; i < fribbList.length; i++) {
-        const Item = fribbList[i]
-        const mediaId = idExtractor(Item)
-        const seasonNum = seasonExtractor(Item)
-        if (mediaId === null || seasonNum === null) continue
-        const groupKey = `${mediaId}:${seasonNum}`
-        if (!groups.has(groupKey)) groups.set(groupKey, [])
-        groups.get(groupKey).push({
-            index: i,
-            season: seasonNum,
-            rawOffset: offsetExtractor(Item)
+    for (let I = 0; I < FribbList.length; I++) {
+        const Item = FribbList[I]
+        const MediaId = IdExtractor(Item)
+        const SeasonNum = SeasonExtractor(Item)
+        if (MediaId === null || SeasonNum === null) continue
+        const GroupKey = `${MediaId}:${SeasonNum}`
+        if (!Groups.has(GroupKey)) Groups.set(GroupKey, [])
+        Groups.get(GroupKey).push({
+            Index: I,
+            Season: SeasonNum,
+            RawOffset: OffsetExtractor(Item)
         })
     }
 
-    const resultByIndex = new Map()
-    for (const items of groups.values()) {
-        const hasAnyOffset = items.some(x => x.rawOffset !== null)
-        if (!hasAnyOffset) {
-            for (const x of items) {
-                resultByIndex.set(x.index, [{ Season: x.season, Start: null, End: null }])
+    const ResultByIndex = new Map()
+    for (const Items of Groups.values()) {
+        const HasAnyOffset = Items.some(EntryItem => EntryItem.RawOffset !== null)
+        if (!HasAnyOffset) {
+            for (const EntryItem of Items) {
+                ResultByIndex.set(EntryItem.Index, [{ Season: EntryItem.Season, Start: null, End: null }])
             }
             continue
         }
 
-        const withEffective = items
-            .map(x => ({ ...x, effectiveOffset: x.rawOffset ?? 0 }))
-            .sort((a, b) => a.effectiveOffset - b.effectiveOffset)
+        const WithEffective = Items
+            .map(EntryItem => ({ ...EntryItem, EffectiveOffset: EntryItem.RawOffset ?? 0 }))
+            .sort((A, B) => A.EffectiveOffset - B.EffectiveOffset)
 
-        for (let idx = 0; idx < withEffective.length; idx++) {
-            const current = withEffective[idx]
-            const start = current.effectiveOffset + 1
-            let end = null
-            for (let nextIdx = idx + 1; nextIdx < withEffective.length; nextIdx++) {
-                if (withEffective[nextIdx].effectiveOffset > current.effectiveOffset) {
-                    end = withEffective[nextIdx].effectiveOffset
+        for (let Idx = 0; Idx < WithEffective.length; Idx++) {
+            const Current = WithEffective[Idx]
+            const Start = Current.EffectiveOffset + 1
+            let End = null
+            for (let NextIdx = Idx + 1; NextIdx < WithEffective.length; NextIdx++) {
+                if (WithEffective[NextIdx].EffectiveOffset > Current.EffectiveOffset) {
+                    End = WithEffective[NextIdx].EffectiveOffset
                     break
                 }
             }
-            resultByIndex.set(current.index, [{ Season: current.season, Start: start, End: end }])
+            ResultByIndex.set(Current.Index, [{ Season: Current.Season, Start, End }])
         }
     }
 
-    return resultByIndex
+    return ResultByIndex
 }
 
 function ExtractFribbTmdbId(Item) {
-    const tmdbObj = Item?.themoviedb_id
-    if (!tmdbObj || typeof tmdbObj !== 'object') return null
-    if (tmdbObj.tv !== undefined && tmdbObj.tv !== null) {
-        return ToPositiveInt(Array.isArray(tmdbObj.tv) ? tmdbObj.tv[0] : tmdbObj.tv)
+    const TmdbObj = Item?.themoviedb_id
+    if (!TmdbObj || typeof TmdbObj !== 'object') return null
+    if (TmdbObj.tv !== undefined && TmdbObj.tv !== null) {
+        return ToPositiveInt(Array.isArray(TmdbObj.tv) ? TmdbObj.tv[0] : TmdbObj.tv)
     }
-    if (tmdbObj.movie !== undefined && tmdbObj.movie !== null) {
-        return ToPositiveInt(Array.isArray(tmdbObj.movie) ? tmdbObj.movie[0] : tmdbObj.movie)
+    if (TmdbObj.movie !== undefined && TmdbObj.movie !== null) {
+        return ToPositiveInt(Array.isArray(TmdbObj.movie) ? TmdbObj.movie[0] : TmdbObj.movie)
     }
     return null
 }
@@ -1113,32 +1113,32 @@ function ExtractFribbImdbId(Item) {
     return ToNonEmptyString(Item?.imdb_id)
 }
 
-function ExtractNonNegativeInt(value) {
-    if (value === null || value === undefined || value === '') return null
-    const num = Number(value)
-    return Number.isInteger(num) && num >= 0 ? num : null
+function ExtractNonNegativeInt(Value) {
+    if (Value === null || Value === undefined || Value === '') return null
+    const Num = Number(Value)
+    return Number.isInteger(Num) && Num >= 0 ? Num : null
 }
 
 /**
  * Merges Fribb anime-lists IDs, types, and fallback season offsets.
  */
-export function ProcessFribbMappings(Store, fribbList) {
-    const tvdbSeasonByIndex = BuildFribbOffsetMap(
-        fribbList,
+export function ProcessFribbMappings(Store, FribbList) {
+    const TvdbSeasonByIndex = BuildFribbOffsetMap(
+        FribbList,
         Item => ToPositiveInt(Item.tvdb_id),
         Item => ExtractNonNegativeInt(Item.season?.tvdb),
         Item => ExtractNonNegativeInt(Item.episode_offset?.tvdb)
     )
 
-    const tmdbSeasonByIndex = BuildFribbOffsetMap(
-        fribbList,
+    const TmdbSeasonByIndex = BuildFribbOffsetMap(
+        FribbList,
         Item => ExtractFribbTmdbId(Item),
         Item => ExtractNonNegativeInt(Item.season?.tmdb),
         Item => ExtractNonNegativeInt(Item.episode_offset?.tmdb)
     )
 
-    for (let i = 0; i < fribbList.length; i++) {
-        const Item = fribbList[i]
+    for (let I = 0; I < FribbList.length; I++) {
+        const Item = FribbList[I]
         const Candidate = CreateEmptyRecord()
         Candidate.AniListId = ToPositiveInt(Item.anilist_id)
         Candidate.MyAnimeListId = ToPositiveInt(Item.mal_id)
@@ -1153,14 +1153,14 @@ export function ProcessFribbMappings(Store, fribbList) {
         Candidate.LiveChartId = ToPositiveInt(Item.livechart_id)
         Candidate.AnimeNewsNetworkId = ToPositiveInt(Item.animenewsnetwork_id)
         Candidate.AnimeCountdownId = ToPositiveInt(Item.animecountdown_id)
-        Candidate._meta.fribbType = NormalizeType(Item.type)
-        Candidate.TvdbSeason = tvdbSeasonByIndex.get(i) ?? null
-        Candidate.TmdbSeason = tmdbSeasonByIndex.get(i) ?? null
+        Candidate._Meta.FribbType = NormalizeType(Item.type)
+        Candidate.TvdbSeason = TvdbSeasonByIndex.get(I) ?? null
+        Candidate.TmdbSeason = TmdbSeasonByIndex.get(I) ?? null
 
         if (Item.themoviedb_id?.movie !== undefined) {
-            Candidate._meta.tmdbMovieId = Candidate.TmdbId
+            Candidate._Meta.TmdbMovieId = Candidate.TmdbId
         } else if (Item.themoviedb_id?.tv !== undefined) {
-            Candidate._meta.tmdbShowId = Candidate.TmdbId
+            Candidate._Meta.TmdbShowId = Candidate.TmdbId
         }
 
         if (Candidate.AniListId === null && Candidate.MyAnimeListId === null) {
@@ -1168,15 +1168,15 @@ export function ProcessFribbMappings(Store, fribbList) {
             continue
         }
 
-        Store.Merge(Candidate, { matchKeys: CORE_MATCH_KEYS })
+        Store.Merge(Candidate, { MatchKeys: CORE_MATCH_KEYS })
     }
 }
 
 /**
  * Merges extra cross-platform IDs from AnimeAPI.
  */
-export function ProcessAnimeApiMappings(Store, apiList) {
-    for (const Item of apiList) {
+export function ProcessAnimeApiMappings(Store, ApiList) {
+    for (const Item of ApiList) {
         const Candidate = CreateEmptyRecord()
         Candidate.AniListId = ToPositiveInt(Item.anilist)
         Candidate.MyAnimeListId = ToPositiveInt(Item.myanimelist)
@@ -1202,9 +1202,9 @@ export function ProcessAnimeApiMappings(Store, apiList) {
         Candidate.LetterboxdId = ToPositiveInt(Item.letterboxd_uid)
 
         if (Item.themoviedb_type === 'movie') {
-            Candidate._meta.tmdbMovieId = Candidate.TmdbId
+            Candidate._Meta.TmdbMovieId = Candidate.TmdbId
         } else if (Item.themoviedb_type === 'tv') {
-            Candidate._meta.tmdbShowId = Candidate.TmdbId
+            Candidate._Meta.TmdbShowId = Candidate.TmdbId
         }
 
         if (Candidate.AniListId === null && Candidate.MyAnimeListId === null) {
@@ -1212,17 +1212,17 @@ export function ProcessAnimeApiMappings(Store, apiList) {
             continue
         }
 
-        Store.Merge(Candidate, { matchKeys: CORE_MATCH_KEYS })
+        Store.Merge(Candidate, { MatchKeys: CORE_MATCH_KEYS })
     }
 }
 
 /**
  * Merges missing AniList, MyAnimeList, Annict, and Shoboi ID bridges from ARM.
  */
-export function ProcessArmMappings(Store, armList) {
-    if (!Array.isArray(armList)) return
+export function ProcessArmMappings(Store, ArmList) {
+    if (!Array.isArray(ArmList)) return
 
-    for (const Item of armList) {
+    for (const Item of ArmList) {
         const Candidate = CreateEmptyRecord()
         Candidate.AniListId = ToPositiveInt(Item.anilist_id)
         Candidate.MyAnimeListId = ToPositiveInt(Item.mal_id)
@@ -1231,20 +1231,20 @@ export function ProcessArmMappings(Store, armList) {
 
         if (Candidate.AniListId === null && Candidate.MyAnimeListId === null) continue
 
-        Store.Merge(Candidate, { matchKeys: ['AniListId', 'MyAnimeListId'] })
+        Store.Merge(Candidate, { MatchKeys: ['AniListId', 'MyAnimeListId'] })
     }
 }
 
 /**
  * Fills missing existing IDs from Kometa Anime-IDs without adding new entries.
  */
-export function ProcessKometaMappings(Store, kometaData) {
-    if (!kometaData || typeof kometaData !== 'object') return
+export function ProcessKometaMappings(Store, KometaData) {
+    if (!KometaData || typeof KometaData !== 'object') return
 
-    for (const [anidbStr, Item] of Object.entries(kometaData)) {
+    for (const [AnidbStr, Item] of Object.entries(KometaData)) {
         if (!Item || typeof Item !== 'object') continue
         const Candidate = CreateEmptyRecord()
-        Candidate.AniDbId = ToPositiveInt(anidbStr)
+        Candidate.AniDbId = ToPositiveInt(AnidbStr)
         Candidate.AniListId = ToPositiveInt(Item.anilist_id)
         Candidate.MyAnimeListId = ToPositiveInt(Item.mal_id)
         Candidate.TvdbId = ToPositiveInt(Item.tvdb_id)
@@ -1256,8 +1256,8 @@ export function ProcessKometaMappings(Store, kometaData) {
         }
 
         Store.Merge(Candidate, {
-            matchKeys: CORE_MATCH_KEYS,
-            createIfMissing: false
+            MatchKeys: CORE_MATCH_KEYS,
+            CreateIfMissing: false
         })
     }
 }
@@ -1266,31 +1266,31 @@ export function ProcessKometaMappings(Store, kometaData) {
  * Adds numeric BangumiId and fills missing AniList, MAL, AniDB, and TMDB IDs
  * on existing entries from bangumi-data (no links or streaming IDs).
  */
-export function ProcessBangumiDataMappings(Store, bangumiData) {
-    const items = Array.isArray(bangumiData?.items) ? bangumiData.items : null
-    if (!items) return
+export function ProcessBangumiDataMappings(Store, BangumiData) {
+    const Items = Array.isArray(BangumiData?.items) ? BangumiData.items : null
+    if (!Items) return
 
-    for (const Item of items) {
+    for (const Item of Items) {
         if (!Item || !Array.isArray(Item.sites)) continue
         const Candidate = CreateEmptyRecord()
-        for (const siteEntry of Item.sites) {
-            if (!siteEntry || !siteEntry.site) continue
-            if (siteEntry.site === 'bangumi') {
-                Candidate.BangumiId = ToPositiveInt(siteEntry.id)
-            } else if (siteEntry.site === 'aniList') {
-                Candidate.AniListId = ToPositiveInt(siteEntry.id)
-            } else if (siteEntry.site === 'mal') {
-                Candidate.MyAnimeListId = ToPositiveInt(siteEntry.id)
-            } else if (siteEntry.site === 'anidb') {
-                Candidate.AniDbId = ToPositiveInt(siteEntry.id)
-            } else if (siteEntry.site === 'tmdb' && typeof siteEntry.id === 'string') {
-                const match = siteEntry.id.match(/^(tv|movie)\/(\d+)$/)
-                if (match) {
-                    const num = ToPositiveInt(match[2])
-                    if (num !== null) {
-                        Candidate.TmdbId = num
-                        if (match[1] === 'tv') Candidate._meta.tmdbShowId = num
-                        else Candidate._meta.tmdbMovieId = num
+        for (const SiteEntry of Item.sites) {
+            if (!SiteEntry || !SiteEntry.site) continue
+            if (SiteEntry.site === 'bangumi') {
+                Candidate.BangumiId = ToPositiveInt(SiteEntry.id)
+            } else if (SiteEntry.site === 'aniList') {
+                Candidate.AniListId = ToPositiveInt(SiteEntry.id)
+            } else if (SiteEntry.site === 'mal') {
+                Candidate.MyAnimeListId = ToPositiveInt(SiteEntry.id)
+            } else if (SiteEntry.site === 'anidb') {
+                Candidate.AniDbId = ToPositiveInt(SiteEntry.id)
+            } else if (SiteEntry.site === 'tmdb' && typeof SiteEntry.id === 'string') {
+                const Match = SiteEntry.id.match(/^(tv|movie)\/(\d+)$/)
+                if (Match) {
+                    const Num = ToPositiveInt(Match[2])
+                    if (Num !== null) {
+                        Candidate.TmdbId = Num
+                        if (Match[1] === 'tv') Candidate._Meta.TmdbShowId = Num
+                        else Candidate._Meta.TmdbMovieId = Num
                     }
                 }
             }
@@ -1302,76 +1302,76 @@ export function ProcessBangumiDataMappings(Store, bangumiData) {
         }
 
         Store.Merge(Candidate, {
-            matchKeys: CORE_MATCH_KEYS,
-            createIfMissing: false
+            MatchKeys: CORE_MATCH_KEYS,
+            CreateIfMissing: false
         })
     }
 }
 
 // --- Existing cache loading & type API fallbacks (AniList -> MyAnimeList) ---
 
-async function LoadExistingMappings(filePath = MAPPINGS_PATH) {
-    let raw = null
+async function LoadExistingMappings(FilePath = MAPPINGS_PATH) {
+    let Raw = null
 
-    if (fs.existsSync(filePath)) {
+    if (Fs.existsSync(FilePath)) {
         try {
-            raw = JSON.parse(fs.readFileSync(filePath, 'utf8'))
-        } catch (error) {
-            console.warn(`Failed reading local cache at ${filePath}: ${error.message}`)
+            Raw = JSON.parse(Fs.readFileSync(FilePath, 'utf8'))
+        } catch (ErrorObj) {
+            console.warn(`Failed reading local cache at ${FilePath}: ${ErrorObj.message}`)
         }
     }
 
-    if (!Array.isArray(raw) && process.env.GITHUB_ACTIONS !== 'true') {
+    if (!Array.isArray(Raw) && process.env.GITHUB_ACTIONS !== 'true') {
         try {
             console.log(`Checking existing mappings from raw URL ${RAW_MAPPINGS_URL}...`)
-            const res = await fetch(RAW_MAPPINGS_URL)
-            if (res.ok) {
-                raw = await res.json()
+            const Res = await fetch(RAW_MAPPINGS_URL)
+            if (Res.ok) {
+                Raw = await Res.json()
             } else {
-                console.log(`Raw URL returned HTTP ${res.status}; starting fresh.`)
+                console.log(`Raw URL returned HTTP ${Res.status}; starting fresh.`)
             }
-        } catch (error) {
-            console.warn(`Failed fetching raw URL ${RAW_MAPPINGS_URL}: ${error.message}`)
+        } catch (ErrorObj) {
+            console.warn(`Failed fetching raw URL ${RAW_MAPPINGS_URL}: ${ErrorObj.message}`)
         }
     }
 
-    if (!Array.isArray(raw)) return { previousEntries: [], cachedTypeIndexes: new Map() }
+    if (!Array.isArray(Raw)) return { PreviousEntries: [], CachedTypeIndexes: new Map() }
 
-    const previousEntries = raw.filter(Item => Item && typeof Item === 'object' && !('LastUpdated' in Item))
-    const cachedTypeIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+    const PreviousEntries = Raw.filter(Item => Item && typeof Item === 'object' && !('LastUpdated' in Item))
+    const CachedTypeIndexes = new Map(UNIQUE_ID_KEYS.map(Key => [Key, new Map()]))
 
-    for (const Entry of previousEntries) {
-        const normalizedType = NormalizeType(Entry.Type)
-        if (!normalizedType) continue
-        const cachedItem = {
-            type: normalizedType,
-            al: Entry.AniListId ?? null,
-            mal: Entry.MyAnimeListId ?? null
+    for (const Entry of PreviousEntries) {
+        const NormalizedType = NormalizeType(Entry.Type)
+        if (!NormalizedType) continue
+        const CachedItem = {
+            Type: NormalizedType,
+            Al: Entry.AniListId ?? null,
+            Mal: Entry.MyAnimeListId ?? null
         }
-        for (const key of UNIQUE_ID_KEYS) {
-            const val = Entry[key]
-            if (val === null || val === undefined) continue
-            const map = cachedTypeIndexes.get(key)
-            if (!map.has(val)) map.set(val, [])
-            map.get(val).push(cachedItem)
+        for (const Key of UNIQUE_ID_KEYS) {
+            const Val = Entry[Key]
+            if (Val === null || Val === undefined) continue
+            const IndexMap = CachedTypeIndexes.get(Key)
+            if (!IndexMap.has(Val)) IndexMap.set(Val, [])
+            IndexMap.get(Val).push(CachedItem)
         }
     }
 
-    return { previousEntries, cachedTypeIndexes }
+    return { PreviousEntries, CachedTypeIndexes }
 }
 
-async function LoadExistingTracks(filePath = TRACKS_PATH) {
-    if (fs.existsSync(filePath)) {
+async function LoadExistingTracks(FilePath = TRACKS_PATH) {
+    if (Fs.existsSync(FilePath)) {
         try {
-            return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+            return JSON.parse(Fs.readFileSync(FilePath, 'utf8'))
         } catch {
             // Fall through if unreadable
         }
     }
     if (process.env.GITHUB_ACTIONS !== 'true') {
         try {
-            const res = await fetch(RAW_TRACKS_URL)
-            if (res.ok) return await res.json()
+            const Res = await fetch(RAW_TRACKS_URL)
+            if (Res.ok) return await Res.json()
         } catch {
             // Ignore if not available yet
         }
@@ -1379,179 +1379,179 @@ async function LoadExistingTracks(filePath = TRACKS_PATH) {
     return null
 }
 
-function ApplyCachedTypes(entries, cachedTypeIndexes) {
-    let cacheHits = 0
-    for (const Entry of entries) {
+function ApplyCachedTypes(Entries, CachedTypeIndexes) {
+    let CacheHits = 0
+    for (const Entry of Entries) {
         if (Entry.Type !== null) continue
-        for (const key of UNIQUE_ID_KEYS) {
-            const val = Entry[key]
-            if (val === null || val === undefined) continue
-            const candidates = cachedTypeIndexes.get(key)?.get(val)
-            if (!candidates) continue
-            const match = candidates.find(c => {
-                if (Entry.AniListId !== null && c.al !== null && Entry.AniListId !== c.al) return false
-                if (Entry.MyAnimeListId !== null && c.mal !== null && Entry.MyAnimeListId !== c.mal) return false
+        for (const Key of UNIQUE_ID_KEYS) {
+            const Val = Entry[Key]
+            if (Val === null || Val === undefined) continue
+            const Candidates = CachedTypeIndexes.get(Key)?.get(Val)
+            if (!Candidates) continue
+            const Match = Candidates.find(CandItem => {
+                if (Entry.AniListId !== null && CandItem.Al !== null && Entry.AniListId !== CandItem.Al) return false
+                if (Entry.MyAnimeListId !== null && CandItem.Mal !== null && Entry.MyAnimeListId !== CandItem.Mal) return false
                 return true
             })
-            if (match) {
-                Entry.Type = match.type
-                cacheHits++
+            if (Match) {
+                Entry.Type = Match.Type
+                CacheHits++
                 break
             }
         }
     }
-    return cacheHits
+    return CacheHits
 }
 
-function ParseRetryWaitMs(headers, attempt, fallbackSec = 60) {
-    const retryAfter = headers?.get('retry-after')
-    if (retryAfter) {
-        const seconds = Number(retryAfter)
-        if (Number.isFinite(seconds) && seconds > 0) return (seconds + 1) * 1_000
-        const dateMs = Date.parse(retryAfter)
-        if (Number.isFinite(dateMs) && dateMs > Date.now()) return (dateMs - Date.now()) + 1_000
+function ParseRetryWaitMs(Headers, Attempt, FallbackSec = 60) {
+    const RetryAfter = Headers?.get('retry-after')
+    if (RetryAfter) {
+        const Seconds = Number(RetryAfter)
+        if (Number.isFinite(Seconds) && Seconds > 0) return (Seconds + 1) * 1_000
+        const DateMs = Date.parse(RetryAfter)
+        if (Number.isFinite(DateMs) && DateMs > Date.now()) return (DateMs - Date.now()) + 1_000
     }
-    const reset = Number(headers?.get('x-ratelimit-reset'))
-    if (Number.isFinite(reset) && reset > 0) {
-        const resetMs = reset > 1e12 ? reset : reset * 1_000
-        if (resetMs > Date.now()) return Math.min((resetMs - Date.now()) + 1_000, 120_000)
+    const Reset = Number(Headers?.get('x-ratelimit-reset'))
+    if (Number.isFinite(Reset) && Reset > 0) {
+        const ResetMs = Reset > 1e12 ? Reset : Reset * 1_000
+        if (ResetMs > Date.now()) return Math.min((ResetMs - Date.now()) + 1_000, 120_000)
     }
-    return Math.min(fallbackSec * (2 ** attempt), 120) * 1_000
+    return Math.min(FallbackSec * (2 ** Attempt), 120) * 1_000
 }
 
 const ANILIST_GRAPHQL_ENDPOINTS = [
     {
-        name: 'AniList',
-        url: 'https://graphql.anilist.co',
-        maxPerMinute: 30,
-        minTimeMs: 2_000,
-        maxConcurrent: 1,
-        useAuth: true
+        Name: 'AniList',
+        Url: 'https://graphql.anilist.co',
+        MaxPerMinute: 30,
+        MinTimeMs: 2_000,
+        MaxConcurrent: 1,
+        UseAuth: true
     },
     {
-        name: 'Taizen',
-        url: 'https://taizen.moe/api/graphql',
-        maxPerMinute: 120,
-        minTimeMs: 500,
-        maxConcurrent: 2,
-        useAuth: false
+        Name: 'Taizen',
+        Url: 'https://taizen.moe/api/graphql',
+        MaxPerMinute: 120,
+        MinTimeMs: 500,
+        MaxConcurrent: 2,
+        UseAuth: false
     }
 ]
 
-function CreateRateLimiter(maxPerMinute, minTimeMs, maxConcurrent = 1) {
-    const limiter = new Bottleneck({
-        reservoir: maxPerMinute,
-        reservoirRefreshAmount: maxPerMinute,
+function CreateRateLimiter(MaxPerMinute, MinTimeMs, MaxConcurrent = 1) {
+    const Limiter = new Bottleneck({
+        reservoir: MaxPerMinute,
+        reservoirRefreshAmount: MaxPerMinute,
         reservoirRefreshInterval: 60 * 1_000,
-        maxConcurrent,
-        minTime: minTimeMs
+        maxConcurrent: MaxConcurrent,
+        minTime: MinTimeMs
     })
 
-    let pausePromise = null
-    let pausedUntil = 0
-    const pause = ms => {
-        const safeMs = Math.max(0, Number(ms) || 0)
-        if (safeMs === 0) return Promise.resolve()
-        const until = Date.now() + safeMs
-        if (until <= pausedUntil && pausePromise) return pausePromise
-        pausedUntil = until
-        const current = delay(safeMs).then(() => {
-            if (pausePromise === current) {
-                pausePromise = null
-                pausedUntil = 0
+    let PausePromise = null
+    let PausedUntil = 0
+    const Pause = Ms => {
+        const SafeMs = Math.max(0, Number(Ms) || 0)
+        if (SafeMs === 0) return Promise.resolve()
+        const Until = Date.now() + SafeMs
+        if (Until <= PausedUntil && PausePromise) return PausePromise
+        PausedUntil = Until
+        const Current = Delay(SafeMs).then(() => {
+            if (PausePromise === Current) {
+                PausePromise = null
+                PausedUntil = 0
             }
         })
-        pausePromise = current
-        return current
+        PausePromise = Current
+        return Current
     }
 
     return {
-        limiter,
-        pause,
-        getPause: () => (pausePromise && Date.now() < pausedUntil ? pausePromise : null),
-        getRemainingWaitMs: () => Math.max(0, pausedUntil - Date.now())
+        Limiter,
+        Pause,
+        GetPause: () => (PausePromise && Date.now() < PausedUntil ? PausePromise : null),
+        GetRemainingWaitMs: () => Math.max(0, PausedUntil - Date.now())
     }
 }
 
 function CreateAniListRateLimiter() {
     // Combined pool: AniList (30/min, 1 req/2s) + Taizen (120/min, 2 req/s) = 150 req/min
-    return ANILIST_GRAPHQL_ENDPOINTS.map(ep => ({
-        ...ep,
-        ...CreateRateLimiter(ep.maxPerMinute, ep.minTimeMs, ep.maxConcurrent),
-        inFlight: 0
+    return ANILIST_GRAPHQL_ENDPOINTS.map(Ep => ({
+        ...Ep,
+        ...CreateRateLimiter(Ep.MaxPerMinute, Ep.MinTimeMs, Ep.MaxConcurrent),
+        InFlight: 0
     }))
 }
 
-async function ExecuteGraphQlBatchOnEndpoint(ep, job, maxRetries = 5) {
-    const isMalMode = job.mode === 'idMal'
-    const label = isMalMode ? 'idMal_in' : 'id_in'
-    const query = isMalMode
+async function ExecuteGraphQlBatchOnEndpoint(Ep, Job, MaxRetries = 5) {
+    const IsMalMode = Job.Mode === 'idMal'
+    const Label = IsMalMode ? 'idMal_in' : 'id_in'
+    const Query = IsMalMode
         ? `query($ids: [Int]) { Page(page: 1, perPage: 50) { media(idMal_in: $ids, type: ANIME) { id idMal format } } }`
         : `query($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id idMal format } } }`
 
-    ep.inFlight++
+    Ep.InFlight++
     try {
-        const res = await ep.limiter.schedule(async () => {
-            const activePause = ep.getPause()
-            if (activePause) await activePause
-            const headers = {
+        const Res = await Ep.Limiter.schedule(async () => {
+            const ActivePause = Ep.GetPause()
+            if (ActivePause) await ActivePause
+            const Headers = {
                 'Content-Type': 'application/json',
                 Accept: 'application/json'
             }
-            if (ep.useAuth) {
-                const anilistToken = process.env.ANILIST_TOKEN?.trim()
-                if (anilistToken && anilistToken.length > 20) {
-                    headers.Authorization = `Bearer ${anilistToken}`
+            if (Ep.UseAuth) {
+                const AnilistToken = process.env.ANILIST_TOKEN?.trim()
+                if (AnilistToken && AnilistToken.length > 20) {
+                    Headers.Authorization = `Bearer ${AnilistToken}`
                 }
             }
-            return fetch(ep.url, {
+            return fetch(Ep.Url, {
                 method: 'POST',
-                headers,
-                body: JSON.stringify({ query, variables: { ids: job.ids } }),
+                headers: Headers,
+                body: JSON.stringify({ query: Query, variables: { ids: Job.Ids } }),
                 signal: AbortSignal.timeout(30_000)
             })
         })
 
-        if (res.status === 429 || res.status >= 500) {
-            const waitMs = ParseRetryWaitMs(res.headers, job.attempts, 60)
-            if (res.status === 429) ep.pause(waitMs)
-            const retryable = job.attempts < maxRetries
-            console.warn(`(${ep.name} ${label}) Rate/server limit ${res.status} on batch ${job.batchNum}/${job.totalBatches}. Pausing ${ep.name} ${Math.ceil(waitMs / 1_000)}s${retryable ? ' and re-queueing batch' : ''}.`)
-            return { mediaList: [], ok: false, retry: retryable }
+        if (Res.status === 429 || Res.status >= 500) {
+            const WaitMs = ParseRetryWaitMs(Res.headers, Job.Attempts, 60)
+            if (Res.status === 429) Ep.Pause(WaitMs)
+            const Retryable = Job.Attempts < MaxRetries
+            console.warn(`(${Ep.Name} ${Label}) Rate/server limit ${Res.status} on batch ${Job.BatchNum}/${Job.TotalBatches}. Pausing ${Ep.Name} ${Math.ceil(WaitMs / 1_000)}s${Retryable ? ' and re-queueing batch' : ''}.`)
+            return { MediaList: [], Ok: false, Retry: Retryable }
         }
 
-        if (!res.ok) {
-            const retryable = job.attempts < maxRetries
-            console.warn(`(${ep.name} ${label}) Batch ${job.batchNum}/${job.totalBatches} returned HTTP ${res.status}${retryable ? '; re-queueing' : ''}.`)
-            return { mediaList: [], ok: false, retry: retryable }
+        if (!Res.ok) {
+            const Retryable = Job.Attempts < MaxRetries
+            console.warn(`(${Ep.Name} ${Label}) Batch ${Job.BatchNum}/${Job.TotalBatches} returned HTTP ${Res.status}${Retryable ? '; re-queueing' : ''}.`)
+            return { MediaList: [], Ok: false, Retry: Retryable }
         }
 
-        const remaining = res.headers.get('x-ratelimit-remaining')
-        if (remaining === '0') {
-            const waitMs = ParseRetryWaitMs(res.headers, 0, 60)
-            console.warn(`(${ep.name} ${label}) Rate limit bucket empty. Pausing ${ep.name} ${Math.ceil(waitMs / 1_000)}s...`)
-            ep.pause(waitMs)
+        const Remaining = Res.headers.get('x-ratelimit-remaining')
+        if (Remaining === '0') {
+            const WaitMs = ParseRetryWaitMs(Res.headers, 0, 60)
+            console.warn(`(${Ep.Name} ${Label}) Rate limit bucket empty. Pausing ${Ep.Name} ${Math.ceil(WaitMs / 1_000)}s...`)
+            Ep.Pause(WaitMs)
         }
 
-        const json = await res.json()
-        if (json?.errors && !json?.data?.Page?.media) {
-            const retryable = job.attempts < maxRetries
-            if (retryable) {
-                ep.pause(Math.min(2 * (2 ** job.attempts), 30) * 1_000)
+        const Json = await Res.json()
+        if (Json?.errors && !Json?.data?.Page?.media) {
+            const Retryable = Job.Attempts < MaxRetries
+            if (Retryable) {
+                Ep.Pause(Math.min(2 * (2 ** Job.Attempts), 30) * 1_000)
             }
-            return { mediaList: [], ok: false, retry: retryable }
+            return { MediaList: [], Ok: false, Retry: Retryable }
         }
 
-        const ok = !json?.errors && Array.isArray(json?.data?.Page?.media)
-        return { mediaList: json?.data?.Page?.media || [], ok, retry: false }
-    } catch (error) {
-        const waitMs = Math.min(2 * (2 ** job.attempts), 30) * 1_000
-        const retryable = job.attempts < maxRetries
-        console.warn(`(${ep.name} ${label}) Network error on batch ${job.batchNum}/${job.totalBatches}: ${error.message}.${retryable ? ' Re-queueing...' : ''}`)
-        ep.pause(waitMs)
-        return { mediaList: [], ok: false, retry: retryable }
+        const Ok = !Json?.errors && Array.isArray(Json?.data?.Page?.media)
+        return { MediaList: Json?.data?.Page?.media || [], Ok, Retry: false }
+    } catch (ErrorObj) {
+        const WaitMs = Math.min(2 * (2 ** Job.Attempts), 30) * 1_000
+        const Retryable = Job.Attempts < MaxRetries
+        console.warn(`(${Ep.Name} ${Label}) Network error on batch ${Job.BatchNum}/${Job.TotalBatches}: ${ErrorObj.message}.${Retryable ? ' Re-queueing...' : ''}`)
+        Ep.Pause(WaitMs)
+        return { MediaList: [], Ok: false, Retry: Retryable }
     } finally {
-        ep.inFlight--
+        Ep.InFlight--
     }
 }
 
@@ -1560,207 +1560,207 @@ async function ExecuteGraphQlBatchOnEndpoint(ep, job, maxRetries = 5) {
  * Each worker waits until its own endpoint is free, THEN grabs the next batch from the
  * shared queue so both run simultaneously and a paused endpoint never blocks batches.
  */
-export async function FetchAniListAndTaizenPool(rawAniListIds = [], rawMalIds = [], sharedPool = null, outMissingAlIds = null) {
-    const anilistIds = [...new Set((rawAniListIds || []).map(ToPositiveInt).filter(id => id !== null))]
-    const malIds = [...new Set((rawMalIds || []).map(ToPositiveInt).filter(id => id !== null))]
-    const anilistById = new Map()
-    const anilistByMal = new Map()
+export async function FetchAniListAndTaizenPool(RawAniListIds = [], RawMalIds = [], SharedPool = null, OutMissingAlIds = null) {
+    const AnilistIds = [...new Set((RawAniListIds || []).map(ToPositiveInt).filter(Id => Id !== null))]
+    const MalIds = [...new Set((RawMalIds || []).map(ToPositiveInt).filter(Id => Id !== null))]
+    const AnilistById = new Map()
+    const AnilistByMal = new Map()
 
-    const pool = Array.isArray(sharedPool) ? sharedPool : CreateAniListRateLimiter()
-    const batchSize = 50
-    const queue = []
-    let batchSeq = 0
+    const Pool = Array.isArray(SharedPool) ? SharedPool : CreateAniListRateLimiter()
+    const BatchSize = 50
+    const Queue = []
+    let BatchSeq = 0
 
-    for (let i = 0; i < anilistIds.length; i += batchSize) {
-        queue.push({ mode: 'id', ids: anilistIds.slice(i, i + batchSize), batchNum: ++batchSeq, attempts: 0 })
+    for (let I = 0; I < AnilistIds.length; I += BatchSize) {
+        Queue.push({ Mode: 'id', Ids: AnilistIds.slice(I, I + BatchSize), BatchNum: ++BatchSeq, Attempts: 0 })
     }
-    for (let i = 0; i < malIds.length; i += batchSize) {
-        queue.push({ mode: 'idMal', ids: malIds.slice(i, i + batchSize), batchNum: ++batchSeq, attempts: 0 })
-    }
-
-    const totalBatches = queue.length
-    if (!totalBatches) {
-        return { anilistById, anilistByMal }
+    for (let I = 0; I < MalIds.length; I += BatchSize) {
+        Queue.push({ Mode: 'idMal', Ids: MalIds.slice(I, I + BatchSize), BatchNum: ++BatchSeq, Attempts: 0 })
     }
 
-    for (const job of queue) job.totalBatches = totalBatches
-    console.log(`Looking up ${anilistIds.length} id_in + ${malIds.length} idMal_in entries on shared AniList + Taizen live queue (${totalBatches} batches, 50/batch)...`)
+    const TotalBatches = Queue.length
+    if (!TotalBatches) {
+        return { AnilistById, AnilistByMal }
+    }
 
-    const handledBy = Object.fromEntries(pool.map(ep => [ep.name, 0]))
-    let activeInFlight = 0
+    for (const Job of Queue) Job.TotalBatches = TotalBatches
+    console.log(`Looking up ${AnilistIds.length} id_in + ${MalIds.length} idMal_in entries on shared AniList + Taizen live queue (${TotalBatches} batches, 50/batch)...`)
 
-    const runEndpointWorker = async ep => {
-        while (queue.length > 0 || activeInFlight > 0) {
-            if (queue.length === 0) {
-                await delay(50)
+    const HandledBy = Object.fromEntries(Pool.map(Ep => [Ep.Name, 0]))
+    let ActiveInFlight = 0
+
+    const RunEndpointWorker = async Ep => {
+        while (Queue.length > 0 || ActiveInFlight > 0) {
+            if (Queue.length === 0) {
+                await Delay(50)
                 continue
             }
 
             // Wait out any active endpoint pause BEFORE popping a batch so the other endpoint grabs it.
-            const activePause = ep.getPause()
-            if (activePause) {
-                await activePause
+            const ActivePause = Ep.GetPause()
+            if (ActivePause) {
+                await ActivePause
                 continue
             }
 
             // Check reservoir / spacing slot via Bottleneck by reserving only after a job exists.
-            const job = queue.shift()
-            if (!job) continue
+            const Job = Queue.shift()
+            if (!Job) continue
 
-            activeInFlight++
+            ActiveInFlight++
             try {
-                const { mediaList, ok, retry } = await ExecuteGraphQlBatchOnEndpoint(ep, job)
-                if (retry) {
-                    job.attempts++
-                    queue.unshift(job)
+                const { MediaList, Ok, Retry } = await ExecuteGraphQlBatchOnEndpoint(Ep, Job)
+                if (Retry) {
+                    Job.Attempts++
+                    Queue.unshift(Job)
                     continue
                 }
 
-                handledBy[ep.name] = (handledBy[ep.name] || 0) + 1
-                const isMalMode = job.mode === 'idMal'
-                const targetMap = isMalMode ? anilistByMal : anilistById
-                const foundInBatch = new Set()
+                HandledBy[Ep.Name] = (HandledBy[Ep.Name] || 0) + 1
+                const IsMalMode = Job.Mode === 'idMal'
+                const TargetMap = IsMalMode ? AnilistByMal : AnilistById
+                const FoundInBatch = new Set()
 
-                for (const m of mediaList) {
-                    const id = ToPositiveInt(m?.id)
-                    if (id === null) continue
-                    const idMal = ToPositiveInt(m?.idMal)
-                    const format = NormalizeType(m?.format)
-                    const key = isMalMode ? idMal : id
-                    if (key !== null) {
-                        foundInBatch.add(key)
-                        if (!targetMap.has(key)) {
-                            targetMap.set(key, { id, idMal, format })
+                for (const Media of MediaList) {
+                    const Id = ToPositiveInt(Media?.id)
+                    if (Id === null) continue
+                    const IdMal = ToPositiveInt(Media?.idMal)
+                    const Format = NormalizeType(Media?.format)
+                    const Key = IsMalMode ? IdMal : Id
+                    if (Key !== null) {
+                        FoundInBatch.add(Key)
+                        if (!TargetMap.has(Key)) {
+                            TargetMap.set(Key, { Id, IdMal, Format })
                         }
                     }
                 }
 
-                if (!isMalMode && ok && outMissingAlIds) {
-                    for (const queriedId of job.ids) {
-                        if (!foundInBatch.has(queriedId)) outMissingAlIds.add(queriedId)
+                if (!IsMalMode && Ok && OutMissingAlIds) {
+                    for (const QueriedId of Job.Ids) {
+                        if (!FoundInBatch.has(QueriedId)) OutMissingAlIds.add(QueriedId)
                     }
                 }
             } finally {
-                activeInFlight--
+                ActiveInFlight--
             }
         }
     }
 
-    const workerPromises = []
-    for (const ep of pool) {
-        for (let w = 0; w < ep.maxConcurrent; w++) {
-            workerPromises.push(runEndpointWorker(ep))
+    const WorkerPromises = []
+    for (const Ep of Pool) {
+        for (let WorkerIdx = 0; WorkerIdx < Ep.MaxConcurrent; WorkerIdx++) {
+            WorkerPromises.push(RunEndpointWorker(Ep))
         }
     }
-    await Promise.all(workerPromises)
+    await Promise.all(WorkerPromises)
 
-    if (outMissingAlIds) {
-        for (const id of anilistById.keys()) outMissingAlIds.delete(id)
+    if (OutMissingAlIds) {
+        for (const Id of AnilistById.keys()) OutMissingAlIds.delete(Id)
     }
 
-    const summary = pool.map(ep => `${ep.name}=${handledBy[ep.name] || 0} batches`).join(', ')
-    console.log(`(AniList + Taizen live queue) Resolved ${anilistById.size} id_in + ${anilistByMal.size} idMal_in entries (${summary}).`)
-    return { anilistById, anilistByMal }
+    const Summary = Pool.map(Ep => `${Ep.Name}=${HandledBy[Ep.Name] || 0} batches`).join(', ')
+    console.log(`(AniList + Taizen live queue) Resolved ${AnilistById.size} id_in + ${AnilistByMal.size} idMal_in entries (${Summary}).`)
+    return { AnilistById, AnilistByMal }
 }
 
-export async function FetchAniListMediaByIds(anilistIds, sharedPool, outMissingIds = null) {
-    const { anilistById } = await FetchAniListAndTaizenPool(anilistIds, [], sharedPool, outMissingIds)
-    return anilistById
+export async function FetchAniListMediaByIds(AnilistIds, SharedPool, OutMissingIds = null) {
+    const { AnilistById } = await FetchAniListAndTaizenPool(AnilistIds, [], SharedPool, OutMissingIds)
+    return AnilistById
 }
 
-export async function FetchAniListMediaByMalIds(malIds, sharedPool) {
-    const { anilistByMal } = await FetchAniListAndTaizenPool([], malIds, sharedPool, null)
-    return anilistByMal
+export async function FetchAniListMediaByMalIds(MalIds, SharedPool) {
+    const { AnilistByMal } = await FetchAniListAndTaizenPool([], MalIds, SharedPool, null)
+    return AnilistByMal
 }
 
 /**
  * Safely fills missing MyAnimeListId / AniListId from AniList+Taizen responses
  * without overwriting existing values or introducing conflicting duplicate pairs.
  */
-export function BackfillCoreIdsFromMedia(Store, anilistById, anilistByMal) {
-    const existingByAl = new Map()
-    const existingByMal = new Map()
-    for (const rec of Store.Entries) {
-        if (rec.AniListId !== null) {
-            if (!existingByAl.has(rec.AniListId)) existingByAl.set(rec.AniListId, [])
-            existingByAl.get(rec.AniListId).push(rec)
+export function BackfillCoreIdsFromMedia(Store, AnilistById, AnilistByMal) {
+    const ExistingByAl = new Map()
+    const ExistingByMal = new Map()
+    for (const Rec of Store.Entries) {
+        if (Rec.AniListId !== null) {
+            if (!ExistingByAl.has(Rec.AniListId)) ExistingByAl.set(Rec.AniListId, [])
+            ExistingByAl.get(Rec.AniListId).push(Rec)
         }
-        if (rec.MyAnimeListId !== null) {
-            if (!existingByMal.has(rec.MyAnimeListId)) existingByMal.set(rec.MyAnimeListId, [])
-            existingByMal.get(rec.MyAnimeListId).push(rec)
-        }
-    }
-
-    let filledMal = 0
-    let filledAl = 0
-
-    for (const rec of Store.Entries) {
-        if (rec.AniListId !== null && rec.MyAnimeListId === null) {
-            const foundMal = anilistById?.get(rec.AniListId)?.idMal ?? null
-            if (foundMal !== null) {
-                const owners = existingByMal.get(foundMal) || []
-                const hasConflict = owners.some(o => o !== rec && o.AniListId !== null && o.AniListId !== rec.AniListId)
-                if (!hasConflict) {
-                    rec.MyAnimeListId = foundMal
-                    if (!existingByMal.has(foundMal)) existingByMal.set(foundMal, [])
-                    existingByMal.get(foundMal).push(rec)
-                    filledMal++
-                }
-            }
-        } else if (rec.MyAnimeListId !== null && rec.AniListId === null) {
-            const foundAl = anilistByMal?.get(rec.MyAnimeListId)?.id ?? null
-            if (foundAl !== null) {
-                const owners = existingByAl.get(foundAl) || []
-                const hasConflict = owners.some(o => o !== rec && o.MyAnimeListId !== null && o.MyAnimeListId !== rec.MyAnimeListId)
-                if (!hasConflict) {
-                    rec.AniListId = foundAl
-                    if (!existingByAl.has(foundAl)) existingByAl.set(foundAl, [])
-                    existingByAl.get(foundAl).push(rec)
-                    filledAl++
-                }
-            }
+        if (Rec.MyAnimeListId !== null) {
+            if (!ExistingByMal.has(Rec.MyAnimeListId)) ExistingByMal.set(Rec.MyAnimeListId, [])
+            ExistingByMal.get(Rec.MyAnimeListId).push(Rec)
         }
     }
 
-    let mergedAfterBackfill = 0
-    if (filledMal > 0 || filledAl > 0) {
+    let FilledMal = 0
+    let FilledAl = 0
+
+    for (const Rec of Store.Entries) {
+        if (Rec.AniListId !== null && Rec.MyAnimeListId === null) {
+            const FoundMal = AnilistById?.get(Rec.AniListId)?.IdMal ?? null
+            if (FoundMal !== null) {
+                const Owners = ExistingByMal.get(FoundMal) || []
+                const HasConflict = Owners.some(Owner => Owner !== Rec && Owner.AniListId !== null && Owner.AniListId !== Rec.AniListId)
+                if (!HasConflict) {
+                    Rec.MyAnimeListId = FoundMal
+                    if (!ExistingByMal.has(FoundMal)) ExistingByMal.set(FoundMal, [])
+                    ExistingByMal.get(FoundMal).push(Rec)
+                    FilledMal++
+                }
+            }
+        } else if (Rec.MyAnimeListId !== null && Rec.AniListId === null) {
+            const FoundAl = AnilistByMal?.get(Rec.MyAnimeListId)?.Id ?? null
+            if (FoundAl !== null) {
+                const Owners = ExistingByAl.get(FoundAl) || []
+                const HasConflict = Owners.some(Owner => Owner !== Rec && Owner.MyAnimeListId !== null && Owner.MyAnimeListId !== Rec.MyAnimeListId)
+                if (!HasConflict) {
+                    Rec.AniListId = FoundAl
+                    if (!ExistingByAl.has(FoundAl)) ExistingByAl.set(FoundAl, [])
+                    ExistingByAl.get(FoundAl).push(Rec)
+                    FilledAl++
+                }
+            }
+        }
+    }
+
+    let MergedAfterBackfill = 0
+    if (FilledMal > 0 || FilledAl > 0) {
         RebuildStoreIndexes(Store)
-        mergedAfterBackfill = Store.Consolidate()
+        MergedAfterBackfill = Store.Consolidate()
     }
 
-    console.log(`Core ID backfill (AniList + Taizen): +${filledMal} MyAnimeListId, +${filledAl} AniListId, consolidated ${mergedAfterBackfill} newly matched rows.`)
-    return { filledMal, filledAl, mergedAfterBackfill }
+    console.log(`Core ID backfill (AniList + Taizen): +${FilledMal} MyAnimeListId, +${FilledAl} AniListId, consolidated ${MergedAfterBackfill} newly matched rows.`)
+    return { FilledMal, FilledAl, MergedAfterBackfill }
 }
 
 // --- Duplicate ID prevention (AniList/MAL hybrid, AniDB type-aware, 1-to-1 unique IDs) ---
 
-function CountFilledFields(rec) {
-    let score = 0
-    for (const key of Object.keys(rec)) {
-        if (key === '_meta') continue
-        if (rec[key] !== null && rec[key] !== undefined) score++
+function CountFilledFields(Rec) {
+    let Score = 0
+    for (const Key of Object.keys(Rec)) {
+        if (Key === '_Meta') continue
+        if (Rec[Key] !== null && Rec[Key] !== undefined) Score++
     }
-    return score
+    return Score
 }
 
 function RebuildStoreIndexes(Store) {
-    Store.Indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
-    for (const rec of Store.Entries) {
-        Store.IndexRecord(rec)
+    Store.Indexes = new Map(UNIQUE_ID_KEYS.map(Key => [Key, new Map()]))
+    for (const Rec of Store.Entries) {
+        Store.IndexRecord(Rec)
     }
 }
 
-function CopyMissingFields(target, source) {
-    for (const field of Object.keys(target)) {
-        if (field === '_meta') continue
-        if (target[field] === null && source[field] !== null && source[field] !== undefined) {
-            target[field] = source[field]
+function CopyMissingFields(Target, Source) {
+    for (const Field of Object.keys(Target)) {
+        if (Field === '_Meta') continue
+        if (Target[Field] === null && Source[Field] !== null && Source[Field] !== undefined) {
+            Target[Field] = Source[Field]
         }
     }
-    if (source._meta && target._meta) {
-        for (const mk of ['tmdbShowId', 'tmdbMovieId', 'tvdbShowId', 'tvdbMovieId', 'fribbType']) {
-            if (target._meta[mk] === null && source._meta[mk] !== null && source._meta[mk] !== undefined) {
-                target._meta[mk] = source._meta[mk]
+    if (Source._Meta && Target._Meta) {
+        for (const MetaKey of ['TmdbShowId', 'TmdbMovieId', 'TvdbShowId', 'TvdbMovieId', 'FribbType']) {
+            if (Target._Meta[MetaKey] === null && Source._Meta[MetaKey] !== null && Source._Meta[MetaKey] !== undefined) {
+                Target._Meta[MetaKey] = Source._Meta[MetaKey]
             }
         }
     }
@@ -1770,30 +1770,30 @@ function CopyMissingFields(target, source) {
  * Collects all AniListId and MyAnimeListId values that appear in duplicate
  * AniListId or MyAnimeListId rows so they can be verified in one batched pass.
  */
-export function CollectDuplicateCoreIds(entries) {
-    const alCounts = new Map()
-    const malCounts = new Map()
+export function CollectDuplicateCoreIds(Entries) {
+    const AlCounts = new Map()
+    const MalCounts = new Map()
 
-    for (const Entry of entries) {
-        if (Entry.AniListId !== null) alCounts.set(Entry.AniListId, (alCounts.get(Entry.AniListId) || 0) + 1)
-        if (Entry.MyAnimeListId !== null) malCounts.set(Entry.MyAnimeListId, (malCounts.get(Entry.MyAnimeListId) || 0) + 1)
+    for (const Entry of Entries) {
+        if (Entry.AniListId !== null) AlCounts.set(Entry.AniListId, (AlCounts.get(Entry.AniListId) || 0) + 1)
+        if (Entry.MyAnimeListId !== null) MalCounts.set(Entry.MyAnimeListId, (MalCounts.get(Entry.MyAnimeListId) || 0) + 1)
     }
 
-    const dupAlIds = new Set()
-    const dupMalIds = new Set()
+    const DupAlIds = new Set()
+    const DupMalIds = new Set()
 
-    for (const Entry of entries) {
-        const isDupAl = Entry.AniListId !== null && alCounts.get(Entry.AniListId) > 1
-        const isDupMal = Entry.MyAnimeListId !== null && malCounts.get(Entry.MyAnimeListId) > 1
-        if (isDupAl || isDupMal) {
-            if (Entry.AniListId !== null) dupAlIds.add(Entry.AniListId)
-            if (Entry.MyAnimeListId !== null) dupMalIds.add(Entry.MyAnimeListId)
+    for (const Entry of Entries) {
+        const IsDupAl = Entry.AniListId !== null && AlCounts.get(Entry.AniListId) > 1
+        const IsDupMal = Entry.MyAnimeListId !== null && MalCounts.get(Entry.MyAnimeListId) > 1
+        if (IsDupAl || IsDupMal) {
+            if (Entry.AniListId !== null) DupAlIds.add(Entry.AniListId)
+            if (Entry.MyAnimeListId !== null) DupMalIds.add(Entry.MyAnimeListId)
         }
     }
 
     return {
-        anilistIds: [...dupAlIds],
-        malIds: [...dupMalIds]
+        AnilistIds: [...DupAlIds],
+        MalIds: [...DupMalIds]
     }
 }
 
@@ -1802,81 +1802,81 @@ export function CollectDuplicateCoreIds(entries) {
  * Keeps rows that match AniList's official id <-> idMal mapping first; falls back to
  * keeping the top (richest, earliest) row and removes extra duplicate rows.
  */
-export function ResolveAniListMalDuplicates(Store, anilistById = new Map(), anilistByMal = new Map()) {
-    const getVerification = rec => {
-        const al = rec.AniListId
-        const mal = rec.MyAnimeListId
-        if (al === null || mal === null) return 'unknown'
+export function ResolveAniListMalDuplicates(Store, AnilistById = new Map(), AnilistByMal = new Map()) {
+    const GetVerification = Rec => {
+        const Al = Rec.AniListId
+        const Mal = Rec.MyAnimeListId
+        if (Al === null || Mal === null) return 'unknown'
 
-        const byAl = anilistById.get(al)
-        const byMal = anilistByMal.get(mal)
+        const ByAl = AnilistById.get(Al)
+        const ByMal = AnilistByMal.get(Mal)
 
-        const confirmedMatch = (byAl && byAl.idMal === mal) || (byMal && byMal.id === al)
-        if (confirmedMatch) return 'match'
+        const ConfirmedMatch = (ByAl && ByAl.IdMal === Mal) || (ByMal && ByMal.Id === Al)
+        if (ConfirmedMatch) return 'match'
 
-        const confirmedMismatch =
-            (byAl && byAl.idMal !== null && byAl.idMal !== mal) ||
-            (byMal && byMal.id !== null && byMal.id !== al)
-        if (confirmedMismatch) return 'mismatch'
+        const ConfirmedMismatch =
+            (ByAl && ByAl.IdMal !== null && ByAl.IdMal !== Mal) ||
+            (ByMal && ByMal.Id !== null && ByMal.Id !== Al)
+        if (ConfirmedMismatch) return 'mismatch'
 
         return 'unknown'
     }
 
-    const scoreRow = (rec, idx) => {
-        const status = getVerification(rec)
-        const statusScore = status === 'match' ? 10_000 : status === 'mismatch' ? -5_000 : 0
-        return { status, statusScore, fields: CountFilledFields(rec), idx }
+    const ScoreRow = (Rec, Idx) => {
+        const Status = GetVerification(Rec)
+        const StatusScore = Status === 'match' ? 10_000 : Status === 'mismatch' ? -5_000 : 0
+        return { Status, StatusScore, Fields: CountFilledFields(Rec), Idx }
     }
 
-    const removed = new Set()
-    let resolvedGroups = 0
-    let officialPicked = 0
-    let fallbackPicked = 0
+    const Removed = new Set()
+    let ResolvedGroups = 0
+    let OfficialPicked = 0
+    let FallbackPicked = 0
 
-    for (const key of ['AniListId', 'MyAnimeListId']) {
-        const groups = new Map()
-        for (let i = 0; i < Store.Entries.length; i++) {
-            if (removed.has(i)) continue
-            const val = Store.Entries[i][key]
-            if (val === null || val === undefined) continue
-            if (!groups.has(val)) groups.set(val, [])
-            groups.get(val).push(i)
+    for (const Key of ['AniListId', 'MyAnimeListId']) {
+        const Groups = new Map()
+        for (let I = 0; I < Store.Entries.length; I++) {
+            if (Removed.has(I)) continue
+            const Val = Store.Entries[I][Key]
+            if (Val === null || Val === undefined) continue
+            if (!Groups.has(Val)) Groups.set(Val, [])
+            Groups.get(Val).push(I)
         }
 
-        for (const indices of groups.values()) {
-            if (indices.length <= 1) continue
-            resolvedGroups++
+        for (const Indices of Groups.values()) {
+            if (Indices.length <= 1) continue
+            ResolvedGroups++
 
-            const ranked = indices
-                .map(idx => ({ idx, rec: Store.Entries[idx], ...scoreRow(Store.Entries[idx], idx) }))
-                .sort((a, b) =>
-                    b.statusScore - a.statusScore ||
-                    b.fields - a.fields ||
-                    a.idx - b.idx
+            const Ranked = Indices
+                .map(Idx => ({ Idx, Rec: Store.Entries[Idx], ...ScoreRow(Store.Entries[Idx], Idx) }))
+                .sort((A, B) =>
+                    B.StatusScore - A.StatusScore ||
+                    B.Fields - A.Fields ||
+                    A.Idx - B.Idx
                 )
 
-            const winner = ranked[0]
-            if (winner.status === 'match') officialPicked++
-            else fallbackPicked++
+            const Winner = Ranked[0]
+            if (Winner.Status === 'match') OfficialPicked++
+            else FallbackPicked++
 
-            for (let k = 1; k < ranked.length; k++) {
-                const loser = ranked[k]
+            for (let Pos = 1; Pos < Ranked.length; Pos++) {
+                const Loser = Ranked[Pos]
                 // Only borrow missing fields from non-mismatched duplicates so wrong pairs never pollute the keeper.
-                if (loser.status !== 'mismatch') {
-                    CopyMissingFields(winner.rec, loser.rec)
+                if (Loser.Status !== 'mismatch') {
+                    CopyMissingFields(Winner.Rec, Loser.Rec)
                 }
-                removed.add(loser.idx)
+                Removed.add(Loser.Idx)
             }
         }
     }
 
-    if (removed.size > 0) {
-        Store.Entries = Store.Entries.filter((_, idx) => !removed.has(idx))
+    if (Removed.size > 0) {
+        Store.Entries = Store.Entries.filter((_, Idx) => !Removed.has(Idx))
         RebuildStoreIndexes(Store)
     }
 
-    console.log(`Duplicate core ID resolution: resolved ${resolvedGroups} AniList/MAL groups, removed ${removed.size} duplicate rows (official match: ${officialPicked}, top-row fallback: ${fallbackPicked}).`)
-    return { resolvedGroups, removed: removed.size, officialPicked, fallbackPicked }
+    console.log(`Duplicate core ID resolution: resolved ${ResolvedGroups} AniList/MAL groups, removed ${Removed.size} duplicate rows (official match: ${OfficialPicked}, top-row fallback: ${FallbackPicked}).`)
+    return { ResolvedGroups, Removed: Removed.size, OfficialPicked, FallbackPicked }
 }
 
 /**
@@ -1887,194 +1887,194 @@ export function ResolveAniListMalDuplicates(Store, anilistById = new Map(), anil
  * - All other 1-to-1 unique IDs keep the top (richest, earliest) row and remove duplicates.
  */
 export function DeduplicateUniqueIds(Store) {
-    const removed = new Set()
-    const removedByField = {}
+    const Removed = new Set()
+    const RemovedByField = {}
 
     // 1. AniDbId (specials & movies often share the main series AniDB ID)
-    const anidbGroups = new Map()
-    for (let i = 0; i < Store.Entries.length; i++) {
-        const id = Store.Entries[i].AniDbId
-        if (id === null || id === undefined) continue
-        if (!anidbGroups.has(id)) anidbGroups.set(id, [])
-        anidbGroups.get(id).push(i)
+    const AnidbGroups = new Map()
+    for (let I = 0; I < Store.Entries.length; I++) {
+        const Id = Store.Entries[I].AniDbId
+        if (Id === null || Id === undefined) continue
+        if (!AnidbGroups.has(Id)) AnidbGroups.set(Id, [])
+        AnidbGroups.get(Id).push(I)
     }
 
-    let anidbRemoved = 0
-    for (const indices of anidbGroups.values()) {
-        if (indices.length <= 1) continue
+    let AnidbRemoved = 0
+    for (const Indices of AnidbGroups.values()) {
+        if (Indices.length <= 1) continue
         // Only deduplicate among rows whose Type is Unknown (null);
         // keep different known types, known+unknown pairs, and separate titled specials/movies.
-        const unknownRows = indices
-            .filter(idx => Store.Entries[idx].Type === null)
-            .map(idx => ({
-                idx,
-                hasCore: (Store.Entries[idx].AniListId !== null ? 2 : 0) + (Store.Entries[idx].MyAnimeListId !== null ? 1 : 0),
-                fields: CountFilledFields(Store.Entries[idx])
+        const UnknownRows = Indices
+            .filter(Idx => Store.Entries[Idx].Type === null)
+            .map(Idx => ({
+                Idx,
+                HasCore: (Store.Entries[Idx].AniListId !== null ? 2 : 0) + (Store.Entries[Idx].MyAnimeListId !== null ? 1 : 0),
+                Fields: CountFilledFields(Store.Entries[Idx])
             }))
-            .sort((a, b) => b.hasCore - a.hasCore || b.fields - a.fields || a.idx - b.idx)
+            .sort((A, B) => B.HasCore - A.HasCore || B.Fields - A.Fields || A.Idx - B.Idx)
 
-        if (unknownRows.length > 1) {
-            for (let k = 1; k < unknownRows.length; k++) {
-                removed.add(unknownRows[k].idx)
-                anidbRemoved++
+        if (UnknownRows.length > 1) {
+            for (let Pos = 1; Pos < UnknownRows.length; Pos++) {
+                Removed.add(UnknownRows[Pos].Idx)
+                AnidbRemoved++
             }
         }
     }
-    if (anidbRemoved > 0) removedByField.AniDbId = anidbRemoved
+    if (AnidbRemoved > 0) RemovedByField.AniDbId = AnidbRemoved
 
     // 2. Remaining 1-to-1 unique IDs (keep top row, remove duplicate)
-    const oneToOneKeys = UNIQUE_ID_KEYS.filter(
-        k => k !== 'AniListId' && k !== 'MyAnimeListId' && k !== 'AniDbId'
+    const OneToOneKeys = UNIQUE_ID_KEYS.filter(
+        Key => Key !== 'AniListId' && Key !== 'MyAnimeListId' && Key !== 'AniDbId'
     )
 
-    for (const key of oneToOneKeys) {
-        const groups = new Map()
-        for (let i = 0; i < Store.Entries.length; i++) {
-            if (removed.has(i)) continue
-            const val = Store.Entries[i][key]
-            if (val === null || val === undefined) continue
-            if (!groups.has(val)) groups.set(val, [])
-            groups.get(val).push(i)
+    for (const Key of OneToOneKeys) {
+        const Groups = new Map()
+        for (let I = 0; I < Store.Entries.length; I++) {
+            if (Removed.has(I)) continue
+            const Val = Store.Entries[I][Key]
+            if (Val === null || Val === undefined) continue
+            if (!Groups.has(Val)) Groups.set(Val, [])
+            Groups.get(Val).push(I)
         }
 
-        let fieldRemoved = 0
-        for (const indices of groups.values()) {
-            if (indices.length <= 1) continue
-            const ranked = indices
-                .map(idx => ({
-                    idx,
-                    hasCore: (Store.Entries[idx].AniListId !== null ? 2 : 0) + (Store.Entries[idx].MyAnimeListId !== null ? 1 : 0),
-                    fields: CountFilledFields(Store.Entries[idx])
+        let FieldRemoved = 0
+        for (const Indices of Groups.values()) {
+            if (Indices.length <= 1) continue
+            const Ranked = Indices
+                .map(Idx => ({
+                    Idx,
+                    HasCore: (Store.Entries[Idx].AniListId !== null ? 2 : 0) + (Store.Entries[Idx].MyAnimeListId !== null ? 1 : 0),
+                    Fields: CountFilledFields(Store.Entries[Idx])
                 }))
-                .sort((a, b) => b.hasCore - a.hasCore || b.fields - a.fields || a.idx - b.idx)
+                .sort((A, B) => B.HasCore - A.HasCore || B.Fields - A.Fields || A.Idx - B.Idx)
 
-            for (let k = 1; k < ranked.length; k++) {
-                removed.add(ranked[k].idx)
-                fieldRemoved++
+            for (let Pos = 1; Pos < Ranked.length; Pos++) {
+                Removed.add(Ranked[Pos].Idx)
+                FieldRemoved++
             }
         }
-        if (fieldRemoved > 0) removedByField[key] = fieldRemoved
+        if (FieldRemoved > 0) RemovedByField[Key] = FieldRemoved
     }
 
-    if (removed.size > 0) {
-        Store.Entries = Store.Entries.filter((_, idx) => !removed.has(idx))
+    if (Removed.size > 0) {
+        Store.Entries = Store.Entries.filter((_, Idx) => !Removed.has(Idx))
         RebuildStoreIndexes(Store)
     }
 
-    console.log(`Unique ID deduplication: removed ${removed.size} duplicate rows.`, Object.keys(removedByField).length ? removedByField : '(none)')
-    return { removed: removed.size, removedByField }
+    console.log(`Unique ID deduplication: removed ${Removed.size} duplicate rows.`, Object.keys(RemovedByField).length ? RemovedByField : '(none)')
+    return { Removed: Removed.size, RemovedByField }
 }
 
 /**
  * Fixes entries inside shared AniDbId groups when animap provides a single
  * different AniDbId for that entry's AniListId (keeps genuinely shared groups intact).
  */
-export function FixSharedAniDbIdsFromAnimap(Store, animapData) {
-    if (!animapData?.entries?.length) return 0
-    const counts = new Map()
-    for (const rec of Store.Entries) {
-        if (rec.AniDbId !== null) counts.set(rec.AniDbId, (counts.get(rec.AniDbId) || 0) + 1)
+export function FixSharedAniDbIdsFromAnimap(Store, AnimapData) {
+    if (!AnimapData?.entries?.length) return 0
+    const Counts = new Map()
+    for (const Rec of Store.Entries) {
+        if (Rec.AniDbId !== null) Counts.set(Rec.AniDbId, (Counts.get(Rec.AniDbId) || 0) + 1)
     }
 
-    const animapByAl = new Map()
-    for (const e of animapData.entries) {
-        const alId = ToPositiveInt(e?.anilist_id)
-        const adbList = Array.isArray(e?.ids?.anidb)
-            ? [...new Set(e.ids.anidb.map(ToPositiveInt).filter(id => id !== null))]
+    const AnimapByAl = new Map()
+    for (const AnimapItem of AnimapData.entries) {
+        const AlId = ToPositiveInt(AnimapItem?.anilist_id)
+        const AdbList = Array.isArray(AnimapItem?.ids?.anidb)
+            ? [...new Set(AnimapItem.ids.anidb.map(ToPositiveInt).filter(Id => Id !== null))]
             : []
-        if (alId !== null && adbList.length === 1) {
-            animapByAl.set(alId, adbList[0])
+        if (AlId !== null && AdbList.length === 1) {
+            AnimapByAl.set(AlId, AdbList[0])
         }
     }
 
-    let fixed = 0
-    for (const rec of Store.Entries) {
-        if (rec.AniDbId === null || (counts.get(rec.AniDbId) || 0) <= 1) continue
-        if (rec.AniListId === null) continue
-        const properId = animapByAl.get(rec.AniListId)
-        if (properId && properId !== rec.AniDbId) {
-            rec.AniDbId = properId
-            fixed++
+    let Fixed = 0
+    for (const Rec of Store.Entries) {
+        if (Rec.AniDbId === null || (Counts.get(Rec.AniDbId) || 0) <= 1) continue
+        if (Rec.AniListId === null) continue
+        const ProperId = AnimapByAl.get(Rec.AniListId)
+        if (ProperId && ProperId !== Rec.AniDbId) {
+            Rec.AniDbId = ProperId
+            Fixed++
         }
     }
 
-    if (fixed > 0) {
+    if (Fixed > 0) {
         RebuildStoreIndexes(Store)
-        console.log(`Fixed ${fixed} wrong shared AniDbId values using animap.`)
+        console.log(`Fixed ${Fixed} wrong shared AniDbId values using animap.`)
     }
-    return fixed
+    return Fixed
 }
 
-async function FetchMalSingle(malId, malToken, maxRetries = 4) {
-    const authHeaders = (malToken.includes('.') || malToken.length > 64)
-        ? { Authorization: `Bearer ${malToken}` }
-        : { 'X-MAL-CLIENT-ID': malToken }
+async function FetchMalSingle(MalId, MalToken, MaxRetries = 4) {
+    const AuthHeaders = (MalToken.includes('.') || MalToken.length > 64)
+        ? { Authorization: `Bearer ${MalToken}` }
+        : { 'X-MAL-CLIENT-ID': MalToken }
 
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    for (let Attempt = 0; Attempt <= MaxRetries; Attempt++) {
         try {
-            const res = await fetch(`https://api.myanimelist.net/v2/anime/${malId}?fields=media_type`, {
+            const Res = await fetch(`https://api.myanimelist.net/v2/anime/${MalId}?fields=media_type`, {
                 method: 'GET',
                 headers: {
-                    ...authHeaders,
+                    ...AuthHeaders,
                     Accept: 'application/json'
                 },
                 signal: AbortSignal.timeout(30_000)
             })
 
-            if (res.status === 404) return { status: 404, type: null }
+            if (Res.status === 404) return { Status: 404, Type: null }
 
-            if (res.status === 429 || res.status >= 500) {
-                if (attempt < maxRetries) {
-                    const waitMs = ParseRetryWaitMs(res.headers, attempt, 60)
-                    console.warn(`(MAL) Rate/server limit ${res.status} for MAL ID ${malId}. Waiting ${Math.ceil(waitMs / 1_000)}s...`)
-                    await delay(waitMs)
+            if (Res.status === 429 || Res.status >= 500) {
+                if (Attempt < MaxRetries) {
+                    const WaitMs = ParseRetryWaitMs(Res.headers, Attempt, 60)
+                    console.warn(`(MAL) Rate/server limit ${Res.status} for MAL ID ${MalId}. Waiting ${Math.ceil(WaitMs / 1_000)}s...`)
+                    await Delay(WaitMs)
                     continue
                 }
-                return { status: res.status, type: null }
+                return { Status: Res.status, Type: null }
             }
 
-            if (!res.ok) {
-                return { status: res.status, type: null }
+            if (!Res.ok) {
+                return { Status: Res.status, Type: null }
             }
 
-            const json = await res.json()
-            return { status: 200, type: NormalizeType(json?.media_type) }
-        } catch (error) {
-            if (attempt < maxRetries) {
-                await delay(Math.min(5 * (2 ** attempt), 60) * 1_000)
+            const Json = await Res.json()
+            return { Status: 200, Type: NormalizeType(Json?.media_type) }
+        } catch (Error) {
+            if (Attempt < MaxRetries) {
+                await Delay(Math.min(5 * (2 ** Attempt), 60) * 1_000)
                 continue
             }
-            console.warn(`(MAL) Network error for MAL ID ${malId}: ${error.message}`)
-            return { status: 0, type: null }
+            console.warn(`(MAL) Network error for MAL ID ${MalId}: ${Error.message}`)
+            return { Status: 0, Type: null }
         }
     }
-    return { status: 0, type: null }
+    return { Status: 0, Type: null }
 }
 
-export async function FetchTenraiFormats(malIds, maxRetries = 5) {
-    const uniqueIds = [...new Set((malIds || []).map(ToPositiveInt).filter(id => id !== null))]
-    const formatById = new Map()
-    if (!uniqueIds.length) return formatById
+export async function FetchTenraiFormats(MalIds, MaxRetries = 5) {
+    const UniqueIds = [...new Set((MalIds || []).map(ToPositiveInt).filter(Id => Id !== null))]
+    const FormatById = new Map()
+    if (!UniqueIds.length) return FormatById
 
     // Tenrai /v4/anime supports up to 100 comma-separated MAL IDs per request (no Server Key needed).
     // Real rate limit header: "second";q=4;w=1, "minute";q=120;w=60 -> stay safely at 2 req/s & 120 req/min.
-    const batchSize = 100
-    const batches = []
-    for (let i = 0; i < uniqueIds.length; i += batchSize) {
-        batches.push(uniqueIds.slice(i, i + batchSize))
+    const BatchSize = 100
+    const Batches = []
+    for (let I = 0; I < UniqueIds.length; I += BatchSize) {
+        Batches.push(UniqueIds.slice(I, I + BatchSize))
     }
 
-    const { limiter, pause, getPause } = CreateRateLimiter(120, 500, 2)
-    console.log(`Looking up ${uniqueIds.length} missing types on Tenrai in ${batches.length} batches (100/batch, max 2 req/s & 120 req/min)...`)
+    const { Limiter, Pause, GetPause } = CreateRateLimiter(120, 500, 2)
+    console.log(`Looking up ${UniqueIds.length} missing types on Tenrai in ${Batches.length} batches (100/batch, max 2 req/s & 120 req/min)...`)
 
-    const fetchBatch = async (ids, batchIndex) => {
-        const url = `https://api.tenrai.org/v4/anime?ids=${ids.join(',')}&limit=100&unapproved=true`
-        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const FetchBatch = async (Ids, BatchIndex) => {
+        const Url = `https://api.tenrai.org/v4/anime?ids=${Ids.join(',')}&limit=100&unapproved=true`
+        for (let Attempt = 0; Attempt <= MaxRetries; Attempt++) {
             try {
-                const res = await limiter.schedule(async () => {
-                    const activePause = getPause()
-                    if (activePause) await activePause
-                    return fetch(url, {
+                const Res = await Limiter.schedule(async () => {
+                    const ActivePause = GetPause()
+                    if (ActivePause) await ActivePause
+                    return fetch(Url, {
                         method: 'GET',
                         headers: {
                             Accept: 'application/json',
@@ -2084,178 +2084,178 @@ export async function FetchTenraiFormats(malIds, maxRetries = 5) {
                     })
                 })
 
-                if (res.status === 429 || res.status >= 500) {
-                    const waitMs = ParseRetryWaitMs(res.headers, attempt, 60)
-                    if (res.status === 429) pause(waitMs)
-                    if (attempt < maxRetries) {
-                        console.warn(`(Tenrai) Rate/server limit ${res.status} on batch ${batchIndex + 1}/${batches.length}. Waiting ${Math.ceil(waitMs / 1_000)}s...`)
+                if (Res.status === 429 || Res.status >= 500) {
+                    const WaitMs = ParseRetryWaitMs(Res.headers, Attempt, 60)
+                    if (Res.status === 429) Pause(WaitMs)
+                    if (Attempt < MaxRetries) {
+                        console.warn(`(Tenrai) Rate/server limit ${Res.status} on batch ${BatchIndex + 1}/${Batches.length}. Waiting ${Math.ceil(WaitMs / 1_000)}s...`)
                         continue
                     }
-                    console.warn(`(Tenrai) Batch ${batchIndex + 1} failed after ${maxRetries} retries with status ${res.status}.`)
+                    console.warn(`(Tenrai) Batch ${BatchIndex + 1} failed after ${MaxRetries} retries with status ${Res.status}.`)
                     return
                 }
 
-                if (!res.ok) {
-                    console.warn(`(Tenrai) Batch ${batchIndex + 1} returned HTTP ${res.status}.`)
+                if (!Res.ok) {
+                    console.warn(`(Tenrai) Batch ${BatchIndex + 1} returned HTTP ${Res.status}.`)
                     return
                 }
 
-                const json = await res.json()
-                const items = Array.isArray(json?.data) ? json.data : []
-                for (const item of items) {
-                    const malId = ToPositiveInt(item?.mal_id)
-                    const type = NormalizeType(item?.type)
-                    if (malId !== null && type !== null && !formatById.has(malId)) {
-                        formatById.set(malId, type)
+                const Json = await Res.json()
+                const Items = Array.isArray(Json?.data) ? Json.data : []
+                for (const Item of Items) {
+                    const MalId = ToPositiveInt(Item?.mal_id)
+                    const Type = NormalizeType(Item?.type)
+                    if (MalId !== null && Type !== null && !FormatById.has(MalId)) {
+                        FormatById.set(MalId, Type)
                     }
                 }
                 return
-            } catch (error) {
-                if (attempt < maxRetries) {
-                    const waitMs = Math.min(2 * (2 ** attempt), 30) * 1_000
-                    console.warn(`(Tenrai) Network error on batch ${batchIndex + 1}: ${error.message}. Retrying...`)
-                    pause(waitMs)
+            } catch (Error) {
+                if (Attempt < MaxRetries) {
+                    const WaitMs = Math.min(2 * (2 ** Attempt), 30) * 1_000
+                    console.warn(`(Tenrai) Network error on batch ${BatchIndex + 1}: ${Error.message}. Retrying...`)
+                    Pause(WaitMs)
                     continue
                 }
-                console.warn(`(Tenrai) Batch ${batchIndex + 1} failed: ${error.message}`)
+                console.warn(`(Tenrai) Batch ${BatchIndex + 1} failed: ${Error.message}`)
                 return
             }
         }
     }
 
-    await Promise.all(batches.map((ids, idx) => fetchBatch(ids, idx)))
-    console.log(`(Tenrai) Resolved ${formatById.size} formats.`)
-    return formatById
+    await Promise.all(Batches.map((Ids, Idx) => FetchBatch(Ids, Idx)))
+    console.log(`(Tenrai) Resolved ${FormatById.size} formats.`)
+    return FormatById
 }
 
-async function FetchMalFormats(malIds, malToken, outNotFoundIds = null, maxRuntimeMs = 12 * 60_000) {
-    const formatById = new Map()
-    if (!malIds.length) return formatById
+async function FetchMalFormats(MalIds, MalToken, OutNotFoundIds = null, MaxRuntimeMs = 12 * 60_000) {
+    const FormatById = new Map()
+    if (!MalIds.length) return FormatById
 
-    if (!malToken) {
+    if (!MalToken) {
         console.warn('MYANIMELIST_TOKEN is not set; skipping MyAnimeList lookup and falling back to Shikimori GraphQL.')
-        return formatById
+        return FormatById
     }
 
     // 3 parallel requests per 1 second = 180 req/min max, with a safety cap so jobs never time out
-    const chunkSize = 3
-    const intervalMs = 1_000
-    const maxPerMinute = 180
-    const hardStopAt = Date.now() + maxRuntimeMs
-    let windowStart = Date.now()
-    let windowCount = 0
+    const ChunkSize = 3
+    const IntervalMs = 1_000
+    const MaxPerMinute = 180
+    const HardStopAt = Date.now() + MaxRuntimeMs
+    let WindowStart = Date.now()
+    let WindowCount = 0
 
-    console.log(`Looking up ${malIds.length} missing types on MyAnimeList (3 parallel / 1s, max 180 req/min)...`)
+    console.log(`Looking up ${MalIds.length} missing types on MyAnimeList (3 parallel / 1s, max 180 req/min)...`)
 
-    for (let i = 0; i < malIds.length; i += chunkSize) {
-        if (Date.now() >= hardStopAt) {
-            console.warn(`(MAL) Safety time limit reached (${Math.round(maxRuntimeMs / 60_000)}m) with ${malIds.length - i} IDs remaining; passing the rest to Shikimori GraphQL.`)
+    for (let I = 0; I < MalIds.length; I += ChunkSize) {
+        if (Date.now() >= HardStopAt) {
+            console.warn(`(MAL) Safety time limit reached (${Math.round(MaxRuntimeMs / 60_000)}m) with ${MalIds.length - I} IDs remaining; passing the rest to Shikimori GraphQL.`)
             break
         }
 
-        const elapsed = Date.now() - windowStart
-        if (windowCount >= maxPerMinute && elapsed < 60_000) {
-            const waitMs = (60_000 - elapsed) + 500
-            console.log(`(MAL) 1-minute window limit reached. Pausing ${Math.ceil(waitMs / 1_000)}s...`)
-            await delay(waitMs)
-            windowStart = Date.now()
-            windowCount = 0
-        } else if (elapsed >= 60_000) {
-            windowStart = Date.now()
-            windowCount = 0
+        const Elapsed = Date.now() - WindowStart
+        if (WindowCount >= MaxPerMinute && Elapsed < 60_000) {
+            const WaitMs = (60_000 - Elapsed) + 500
+            console.log(`(MAL) 1-minute window limit reached. Pausing ${Math.ceil(WaitMs / 1_000)}s...`)
+            await Delay(WaitMs)
+            WindowStart = Date.now()
+            WindowCount = 0
+        } else if (Elapsed >= 60_000) {
+            WindowStart = Date.now()
+            WindowCount = 0
         }
 
-        const chunk = malIds.slice(i, i + chunkSize)
-        const startedAt = Date.now()
-        const results = await Promise.all(chunk.map(id => FetchMalSingle(id, malToken)))
-        windowCount += chunk.length
+        const Chunk = MalIds.slice(I, I + ChunkSize)
+        const StartedAt = Date.now()
+        const Results = await Promise.all(Chunk.map(Id => FetchMalSingle(Id, MalToken)))
+        WindowCount += Chunk.length
 
-        for (let j = 0; j < chunk.length; j++) {
-            const res = results[j]
-            if (res.status === 401 || res.status === 403) {
-                console.error(`(MAL) Authentication error (${res.status}). Verify your MYANIMELIST_TOKEN secret.`)
+        for (let J = 0; J < Chunk.length; J++) {
+            const Res = Results[J]
+            if (Res.Status === 401 || Res.Status === 403) {
+                console.error(`(MAL) Authentication error (${Res.Status}). Verify your MYANIMELIST_TOKEN secret.`)
                 process.exit(1)
             }
-            if (res.status === 404 && outNotFoundIds) {
-                outNotFoundIds.add(chunk[j])
+            if (Res.Status === 404 && OutNotFoundIds) {
+                OutNotFoundIds.add(Chunk[J])
             }
-            if (res.type) {
-                formatById.set(chunk[j], res.type)
+            if (Res.Type) {
+                FormatById.set(Chunk[J], Res.Type)
             }
         }
 
-        if (i + chunkSize < malIds.length) {
-            const spent = Date.now() - startedAt
-            if (spent < intervalMs) {
-                await delay(intervalMs - spent)
+        if (I + ChunkSize < MalIds.length) {
+            const Spent = Date.now() - StartedAt
+            if (Spent < IntervalMs) {
+                await Delay(IntervalMs - Spent)
             }
         }
     }
 
-    console.log(`(MAL) Resolved ${formatById.size} formats.`)
-    return formatById
+    console.log(`(MAL) Resolved ${FormatById.size} formats.`)
+    return FormatById
 }
 
 /**
  * Clears confirmed 404/not-found AniListId or MyAnimeListId values and removes
  * any entry that no longer has either core ID.
  */
-export function RemoveNotFoundCoreIds(Store, missingAlIds = new Set(), notFoundMalIds = new Set()) {
-    let clearedAl = 0
-    let clearedMal = 0
-    let droppedRows = 0
-    const next = []
+export function RemoveNotFoundCoreIds(Store, MissingAlIds = new Set(), NotFoundMalIds = new Set()) {
+    let ClearedAl = 0
+    let ClearedMal = 0
+    let DroppedRows = 0
+    const Next = []
 
-    for (const rec of Store.Entries) {
-        if (rec.AniListId !== null && missingAlIds.has(rec.AniListId)) {
-            rec.AniListId = null
-            clearedAl++
+    for (const Rec of Store.Entries) {
+        if (Rec.AniListId !== null && MissingAlIds.has(Rec.AniListId)) {
+            Rec.AniListId = null
+            ClearedAl++
         }
-        if (rec.MyAnimeListId !== null && notFoundMalIds.has(rec.MyAnimeListId)) {
-            rec.MyAnimeListId = null
-            clearedMal++
+        if (Rec.MyAnimeListId !== null && NotFoundMalIds.has(Rec.MyAnimeListId)) {
+            Rec.MyAnimeListId = null
+            ClearedMal++
         }
-        if (rec.AniListId === null && rec.MyAnimeListId === null) {
-            droppedRows++
+        if (Rec.AniListId === null && Rec.MyAnimeListId === null) {
+            DroppedRows++
             continue
         }
-        next.push(rec)
+        Next.push(Rec)
     }
 
-    if (clearedAl > 0 || clearedMal > 0 || droppedRows > 0) {
-        Store.Entries = next
+    if (ClearedAl > 0 || ClearedMal > 0 || DroppedRows > 0) {
+        Store.Entries = Next
         RebuildStoreIndexes(Store)
     }
 
-    if (clearedAl > 0 || clearedMal > 0 || droppedRows > 0) {
-        console.log(`Removed confirmed 404/not-found IDs: ${clearedAl} AniListId, ${clearedMal} MyAnimeListId, ${droppedRows} entries dropped.`)
+    if (ClearedAl > 0 || ClearedMal > 0 || DroppedRows > 0) {
+        console.log(`Removed confirmed 404/not-found IDs: ${ClearedAl} AniListId, ${ClearedMal} MyAnimeListId, ${DroppedRows} entries dropped.`)
     }
-    return { clearedAl, clearedMal, droppedRows }
+    return { ClearedAl, ClearedMal, DroppedRows }
 }
 
-export async function FetchShikimoriFormats(malIds, maxRetries = 5) {
-    const uniqueIds = [...new Set((malIds || []).map(ToPositiveInt).filter(id => id !== null))]
-    const formatById = new Map()
-    if (!uniqueIds.length) return formatById
+export async function FetchShikimoriFormats(MalIds, MaxRetries = 5) {
+    const UniqueIds = [...new Set((MalIds || []).map(ToPositiveInt).filter(Id => Id !== null))]
+    const FormatById = new Map()
+    if (!UniqueIds.length) return FormatById
 
-    const batchSize = 50
-    const batches = []
-    for (let i = 0; i < uniqueIds.length; i += batchSize) {
-        batches.push(uniqueIds.slice(i, i + batchSize))
+    const BatchSize = 50
+    const Batches = []
+    for (let I = 0; I < UniqueIds.length; I += BatchSize) {
+        Batches.push(UniqueIds.slice(I, I + BatchSize))
     }
 
     // Shikimori limits: max 5 req/sec and 90 req/min -> space evenly at 670ms (~1.5 req/s) across all 60s
-    const { limiter, pause, getPause } = CreateRateLimiter(90, 670, 2)
-    console.log(`Looking up ${uniqueIds.length} missing types on Shikimori GraphQL in ${batches.length} batches (50/batch, 1 req/670ms & 90 req/min)...`)
+    const { Limiter, Pause, GetPause } = CreateRateLimiter(90, 670, 2)
+    console.log(`Looking up ${UniqueIds.length} missing types on Shikimori GraphQL in ${Batches.length} batches (50/batch, 1 req/670ms & 90 req/min)...`)
 
-    const fetchBatch = async (ids, batchIndex) => {
-        const idsStr = ids.join(',')
-        const query = `{ animes(ids: "${idsStr}", limit: 50) { id malId kind } }`
-        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const FetchBatch = async (Ids, BatchIndex) => {
+        const IdsStr = Ids.join(',')
+        const Query = `{ animes(ids: "${IdsStr}", limit: 50) { id malId kind } }`
+        for (let Attempt = 0; Attempt <= MaxRetries; Attempt++) {
             try {
-                const res = await limiter.schedule(async () => {
-                    const activePause = getPause()
-                    if (activePause) await activePause
+                const Res = await Limiter.schedule(async () => {
+                    const ActivePause = GetPause()
+                    if (ActivePause) await ActivePause
                     return fetch('https://shikimori.one/api/graphql', {
                         method: 'POST',
                         headers: {
@@ -2263,53 +2263,53 @@ export async function FetchShikimoriFormats(malIds, maxRetries = 5) {
                             Accept: 'application/json',
                             'User-Agent': 'AnimeMappingsBot/1.0 (https://github.com/SIMPLYAKIB/AnimeMappings)'
                         },
-                        body: JSON.stringify({ query }),
+                        body: JSON.stringify({ query: Query }),
                         signal: AbortSignal.timeout(30_000)
                     })
                 })
 
-                if (res.status === 429 || res.status >= 500) {
-                    const waitMs = ParseRetryWaitMs(res.headers, attempt, 60)
-                    if (res.status === 429) pause(waitMs)
-                    if (attempt < maxRetries) {
-                        console.warn(`(Shikimori) Rate/server limit ${res.status} on batch ${batchIndex + 1}/${batches.length}. Waiting ${Math.ceil(waitMs / 1_000)}s...`)
+                if (Res.status === 429 || Res.status >= 500) {
+                    const WaitMs = ParseRetryWaitMs(Res.headers, Attempt, 60)
+                    if (Res.status === 429) Pause(WaitMs)
+                    if (Attempt < MaxRetries) {
+                        console.warn(`(Shikimori) Rate/server limit ${Res.status} on batch ${BatchIndex + 1}/${Batches.length}. Waiting ${Math.ceil(WaitMs / 1_000)}s...`)
                         continue
                     }
-                    console.warn(`(Shikimori) Batch ${batchIndex + 1} failed after ${maxRetries} retries with status ${res.status}.`)
+                    console.warn(`(Shikimori) Batch ${BatchIndex + 1} failed after ${MaxRetries} retries with status ${Res.status}.`)
                     return
                 }
 
-                if (!res.ok) {
-                    console.warn(`(Shikimori) Batch ${batchIndex + 1} returned HTTP ${res.status}.`)
+                if (!Res.ok) {
+                    console.warn(`(Shikimori) Batch ${BatchIndex + 1} returned HTTP ${Res.status}.`)
                     return
                 }
 
-                const json = await res.json()
-                const animes = json?.data?.animes || []
-                for (const a of animes) {
-                    const malId = ToPositiveInt(a?.malId ?? a?.id)
-                    const type = NormalizeType(a?.kind)
-                    if (malId !== null && type !== null && !formatById.has(malId)) {
-                        formatById.set(malId, type)
+                const Json = await Res.json()
+                const Animes = Json?.data?.animes || []
+                for (const Anime of Animes) {
+                    const MalId = ToPositiveInt(Anime?.malId ?? Anime?.id)
+                    const Type = NormalizeType(Anime?.kind)
+                    if (MalId !== null && Type !== null && !FormatById.has(MalId)) {
+                        FormatById.set(MalId, Type)
                     }
                 }
                 return
-            } catch (error) {
-                if (attempt < maxRetries) {
-                    const waitMs = Math.min(2 * (2 ** attempt), 30) * 1_000
-                    console.warn(`(Shikimori) Network error on batch ${batchIndex + 1}: ${error.message}. Retrying...`)
-                    pause(waitMs)
+            } catch (Error) {
+                if (Attempt < MaxRetries) {
+                    const WaitMs = Math.min(2 * (2 ** Attempt), 30) * 1_000
+                    console.warn(`(Shikimori) Network error on batch ${BatchIndex + 1}: ${Error.message}. Retrying...`)
+                    Pause(WaitMs)
                     continue
                 }
-                console.warn(`(Shikimori) Batch ${batchIndex + 1} failed: ${error.message}`)
+                console.warn(`(Shikimori) Batch ${BatchIndex + 1} failed: ${Error.message}`)
                 return
             }
         }
     }
 
-    await Promise.all(batches.map((ids, idx) => fetchBatch(ids, idx)))
-    console.log(`(Shikimori) Resolved ${formatById.size} formats.`)
-    return formatById
+    await Promise.all(Batches.map((Ids, Idx) => FetchBatch(Ids, Idx)))
+    console.log(`(Shikimori) Resolved ${FormatById.size} formats.`)
+    return FormatById
 }
 
 /**
@@ -2318,106 +2318,106 @@ export async function FetchShikimoriFormats(malIds, maxRetries = 5) {
  * simultaneously. Each worker pops the next unresolved IDs only when it is free.
  * Any ID missing from Tenrai/Shikimori is handed to MAL for final lookup & HTTP 404 verification.
  */
-export async function FetchMalFormatsPool(malIds, malToken, outNotFoundIds = null, malMaxRuntimeMs = 12 * 60_000) {
-    const uniqueIds = [...new Set((malIds || []).map(ToPositiveInt).filter(id => id !== null))]
-    const formatById = new Map()
-    if (!uniqueIds.length) return formatById
+export async function FetchMalFormatsPool(MalIds, MalToken, OutNotFoundIds = null, MalMaxRuntimeMs = 12 * 60_000) {
+    const UniqueIds = [...new Set((MalIds || []).map(ToPositiveInt).filter(Id => Id !== null))]
+    const FormatById = new Map()
+    if (!UniqueIds.length) return FormatById
 
-    const hasMal = Boolean(malToken)
-    if (!hasMal) {
+    const HasMal = Boolean(MalToken)
+    if (!HasMal) {
         console.warn('MYANIMELIST_TOKEN is not set; running Tenrai + Shikimori live queue without MyAnimeList.')
     }
 
-    const pendingQueue = [...uniqueIds]
-    const malVerifyQueue = []
-    const retries = new Map()
-    const missedBy = new Map()
+    const PendingQueue = [...UniqueIds]
+    const MalVerifyQueue = []
+    const Retries = new Map()
+    const MissedBy = new Map()
     const MAX_ID_RETRIES = 4
-    let activeInFlight = 0
+    let ActiveInFlight = 0
 
-    const takeBatch = (queue, size) => {
-        if (!queue.length) return []
-        return queue.splice(0, size)
+    const TakeBatch = (Queue, Size) => {
+        if (!Queue.length) return []
+        return Queue.splice(0, Size)
     }
 
-    const takeForBatchApi = (apiName, size) => {
-        const picked = []
-        const deferred = []
-        while (picked.length < size && pendingQueue.length > 0) {
-            const id = pendingQueue.shift()
-            if (formatById.has(id) || outNotFoundIds?.has(id)) continue
-            const missed = missedBy.get(id)
-            if (missed?.has(apiName)) {
-                deferred.push(id)
+    const TakeForBatchApi = (ApiName, Size) => {
+        const Picked = []
+        const Deferred = []
+        while (Picked.length < Size && PendingQueue.length > 0) {
+            const Id = PendingQueue.shift()
+            if (FormatById.has(Id) || OutNotFoundIds?.has(Id)) continue
+            const Missed = MissedBy.get(Id)
+            if (Missed?.has(ApiName)) {
+                Deferred.push(Id)
                 continue
             }
-            picked.push(id)
+            Picked.push(Id)
         }
-        if (deferred.length > 0) pendingQueue.push(...deferred)
-        return picked
+        if (Deferred.length > 0) PendingQueue.push(...Deferred)
+        return Picked
     }
 
-    const requeueFailed = ids => {
-        for (const id of ids) {
-            if (formatById.has(id) || outNotFoundIds?.has(id)) continue
-            const nextAttempt = (retries.get(id) || 0) + 1
-            if (nextAttempt <= MAX_ID_RETRIES) {
-                retries.set(id, nextAttempt)
-                pendingQueue.push(id)
-            } else if (hasMal && !malVerifyQueue.includes(id)) {
-                malVerifyQueue.push(id)
+    const RequeueFailed = Ids => {
+        for (const Id of Ids) {
+            if (FormatById.has(Id) || OutNotFoundIds?.has(Id)) continue
+            const NextAttempt = (Retries.get(Id) || 0) + 1
+            if (NextAttempt <= MAX_ID_RETRIES) {
+                Retries.set(Id, NextAttempt)
+                PendingQueue.push(Id)
+            } else if (HasMal && !MalVerifyQueue.includes(Id)) {
+                MalVerifyQueue.push(Id)
             }
         }
     }
 
-    const markMissedByBatchApi = (apiName, ids) => {
-        for (const id of ids) {
-            if (formatById.has(id) || outNotFoundIds?.has(id)) continue
-            if (!missedBy.has(id)) missedBy.set(id, new Set())
-            const missed = missedBy.get(id)
-            missed.add(apiName)
-            if (hasMal) {
-                malVerifyQueue.push(id)
+    const MarkMissedByBatchApi = (ApiName, Ids) => {
+        for (const Id of Ids) {
+            if (FormatById.has(Id) || OutNotFoundIds?.has(Id)) continue
+            if (!MissedBy.has(Id)) MissedBy.set(Id, new Set())
+            const Missed = MissedBy.get(Id)
+            Missed.add(ApiName)
+            if (HasMal) {
+                MalVerifyQueue.push(Id)
             } else {
-                const otherApi = apiName === 'Tenrai' ? 'Shikimori' : 'Tenrai'
-                if (!missed.has(otherApi)) pendingQueue.push(id)
+                const OtherApi = ApiName === 'Tenrai' ? 'Shikimori' : 'Tenrai'
+                if (!Missed.has(OtherApi)) PendingQueue.push(Id)
             }
         }
     }
 
-    const stats = { Tenrai: 0, Shikimori: 0, MAL: 0 }
-    const tenraiLimiter = CreateRateLimiter(120, 500, 2)
-    const shikiLimiter = CreateRateLimiter(90, 670, 2)
-    const malHardStopAt = Date.now() + malMaxRuntimeMs
-    let malStopped = !hasMal
+    const Stats = { Tenrai: 0, Shikimori: 0, MAL: 0 }
+    const TenraiLimiter = CreateRateLimiter(120, 500, 2)
+    const ShikiLimiter = CreateRateLimiter(90, 670, 2)
+    const MalHardStopAt = Date.now() + MalMaxRuntimeMs
+    let MalStopped = !HasMal
 
-    console.log(`Looking up ${uniqueIds.length} missing types on shared live queue (Tenrai 100/batch + Shikimori 50/batch${hasMal ? ' + MAL 3 req/s' : ''})...`)
+    console.log(`Looking up ${UniqueIds.length} missing types on shared live queue (Tenrai 100/batch + Shikimori 50/batch${HasMal ? ' + MAL 3 req/s' : ''})...`)
 
-    const hasPendingFor = apiName =>
-        pendingQueue.some(id => !formatById.has(id) && !outNotFoundIds?.has(id) && !missedBy.get(id)?.has(apiName))
+    const HasPendingFor = ApiName =>
+        PendingQueue.some(Id => !FormatById.has(Id) && !OutNotFoundIds?.has(Id) && !MissedBy.get(Id)?.has(ApiName))
 
-    const runTenraiWorker = async () => {
-        while (activeInFlight > 0 || hasPendingFor('Tenrai')) {
-            if (!hasPendingFor('Tenrai')) {
-                await delay(50)
+    const RunTenraiWorker = async () => {
+        while (ActiveInFlight > 0 || HasPendingFor('Tenrai')) {
+            if (!HasPendingFor('Tenrai')) {
+                await Delay(50)
                 continue
             }
-            const activePause = tenraiLimiter.getPause()
-            if (activePause) {
-                await activePause
+            const ActivePause = TenraiLimiter.GetPause()
+            if (ActivePause) {
+                await ActivePause
                 continue
             }
-            const batch = takeForBatchApi('Tenrai', 100)
-            if (!batch.length) {
-                await delay(50)
+            const Batch = TakeForBatchApi('Tenrai', 100)
+            if (!Batch.length) {
+                await Delay(50)
                 continue
             }
-            activeInFlight++
+            ActiveInFlight++
             try {
-                const res = await tenraiLimiter.limiter.schedule(async () => {
-                    const p = tenraiLimiter.getPause()
-                    if (p) await p
-                    return fetch(`https://api.tenrai.org/v4/anime?ids=${batch.join(',')}&limit=100&unapproved=true`, {
+                const Res = await TenraiLimiter.Limiter.schedule(async () => {
+                    const Paused = TenraiLimiter.GetPause()
+                    if (Paused) await Paused
+                    return fetch(`https://api.tenrai.org/v4/anime?ids=${Batch.join(',')}&limit=100&unapproved=true`, {
                         method: 'GET',
                         headers: {
                             Accept: 'application/json',
@@ -2427,66 +2427,66 @@ export async function FetchMalFormatsPool(malIds, malToken, outNotFoundIds = nul
                     })
                 })
 
-                if (res.status === 429 || res.status >= 500) {
-                    const waitMs = ParseRetryWaitMs(res.headers, 0, 60)
-                    if (res.status === 429) tenraiLimiter.pause(waitMs)
-                    console.warn(`(Tenrai) Status ${res.status} on batch of ${batch.length}. Pausing ${Math.ceil(waitMs / 1_000)}s and re-queueing...`)
-                    requeueFailed(batch)
+                if (Res.status === 429 || Res.status >= 500) {
+                    const WaitMs = ParseRetryWaitMs(Res.headers, 0, 60)
+                    if (Res.status === 429) TenraiLimiter.Pause(WaitMs)
+                    console.warn(`(Tenrai) Status ${Res.status} on batch of ${Batch.length}. Pausing ${Math.ceil(WaitMs / 1_000)}s and re-queueing...`)
+                    RequeueFailed(Batch)
                     continue
                 }
-                if (!res.ok) {
-                    console.warn(`(Tenrai) HTTP ${res.status} on batch of ${batch.length}; re-queueing.`)
-                    requeueFailed(batch)
+                if (!Res.ok) {
+                    console.warn(`(Tenrai) HTTP ${Res.status} on batch of ${Batch.length}; re-queueing.`)
+                    RequeueFailed(Batch)
                     continue
                 }
 
-                const json = await res.json()
-                const items = Array.isArray(json?.data) ? json.data : []
-                const found = new Set()
-                for (const item of items) {
-                    const malId = ToPositiveInt(item?.mal_id)
-                    const type = NormalizeType(item?.type)
-                    if (malId !== null && type !== null) {
-                        found.add(malId)
-                        if (!formatById.has(malId)) {
-                            formatById.set(malId, type)
-                            stats.Tenrai++
+                const Json = await Res.json()
+                const Items = Array.isArray(Json?.data) ? Json.data : []
+                const Found = new Set()
+                for (const Item of Items) {
+                    const MalId = ToPositiveInt(Item?.mal_id)
+                    const Type = NormalizeType(Item?.type)
+                    if (MalId !== null && Type !== null) {
+                        Found.add(MalId)
+                        if (!FormatById.has(MalId)) {
+                            FormatById.set(MalId, Type)
+                            Stats.Tenrai++
                         }
                     }
                 }
-                markMissedByBatchApi('Tenrai', batch.filter(id => !found.has(id)))
-            } catch (error) {
-                console.warn(`(Tenrai) Network error: ${error.message}. Re-queueing batch...`)
-                tenraiLimiter.pause(5_000)
-                requeueFailed(batch)
+                MarkMissedByBatchApi('Tenrai', Batch.filter(Id => !Found.has(Id)))
+            } catch (Error) {
+                console.warn(`(Tenrai) Network error: ${Error.message}. Re-queueing batch...`)
+                TenraiLimiter.Pause(5_000)
+                RequeueFailed(Batch)
             } finally {
-                activeInFlight--
+                ActiveInFlight--
             }
         }
     }
 
-    const runShikimoriWorker = async () => {
-        while (activeInFlight > 0 || hasPendingFor('Shikimori')) {
-            if (!hasPendingFor('Shikimori')) {
-                await delay(50)
+    const RunShikimoriWorker = async () => {
+        while (ActiveInFlight > 0 || HasPendingFor('Shikimori')) {
+            if (!HasPendingFor('Shikimori')) {
+                await Delay(50)
                 continue
             }
-            const activePause = shikiLimiter.getPause()
-            if (activePause) {
-                await activePause
+            const ActivePause = ShikiLimiter.GetPause()
+            if (ActivePause) {
+                await ActivePause
                 continue
             }
-            const batch = takeForBatchApi('Shikimori', 50)
-            if (!batch.length) {
-                await delay(50)
+            const Batch = TakeForBatchApi('Shikimori', 50)
+            if (!Batch.length) {
+                await Delay(50)
                 continue
             }
-            activeInFlight++
+            ActiveInFlight++
             try {
-                const query = `{ animes(ids: "${batch.join(',')}", limit: 50) { id malId kind } }`
-                const res = await shikiLimiter.limiter.schedule(async () => {
-                    const p = shikiLimiter.getPause()
-                    if (p) await p
+                const Query = `{ animes(ids: "${Batch.join(',')}", limit: 50) { id malId kind } }`
+                const Res = await ShikiLimiter.Limiter.schedule(async () => {
+                    const Paused = ShikiLimiter.GetPause()
+                    if (Paused) await Paused
                     return fetch('https://shikimori.one/api/graphql', {
                         method: 'POST',
                         headers: {
@@ -2494,154 +2494,154 @@ export async function FetchMalFormatsPool(malIds, malToken, outNotFoundIds = nul
                             Accept: 'application/json',
                             'User-Agent': 'AnimeMappingsBot/1.0 (https://github.com/SIMPLYAKIB/AnimeMappings)'
                         },
-                        body: JSON.stringify({ query }),
+                        body: JSON.stringify({ query: Query }),
                         signal: AbortSignal.timeout(30_000)
                     })
                 })
 
-                if (res.status === 429 || res.status >= 500) {
-                    const waitMs = ParseRetryWaitMs(res.headers, 0, 60)
-                    if (res.status === 429) shikiLimiter.pause(waitMs)
-                    console.warn(`(Shikimori) Status ${res.status} on batch of ${batch.length}. Pausing ${Math.ceil(waitMs / 1_000)}s and re-queueing...`)
-                    requeueFailed(batch)
+                if (Res.status === 429 || Res.status >= 500) {
+                    const WaitMs = ParseRetryWaitMs(Res.headers, 0, 60)
+                    if (Res.status === 429) ShikiLimiter.Pause(WaitMs)
+                    console.warn(`(Shikimori) Status ${Res.status} on batch of ${Batch.length}. Pausing ${Math.ceil(WaitMs / 1_000)}s and re-queueing...`)
+                    RequeueFailed(Batch)
                     continue
                 }
-                if (!res.ok) {
-                    console.warn(`(Shikimori) HTTP ${res.status} on batch of ${batch.length}; re-queueing.`)
-                    requeueFailed(batch)
+                if (!Res.ok) {
+                    console.warn(`(Shikimori) HTTP ${Res.status} on batch of ${Batch.length}; re-queueing.`)
+                    RequeueFailed(Batch)
                     continue
                 }
 
-                const json = await res.json()
-                const animes = Array.isArray(json?.data?.animes) ? json.data.animes : []
-                const found = new Set()
-                for (const a of animes) {
-                    const malId = ToPositiveInt(a?.malId ?? a?.id)
-                    const type = NormalizeType(a?.kind)
-                    if (malId !== null && type !== null) {
-                        found.add(malId)
-                        if (!formatById.has(malId)) {
-                            formatById.set(malId, type)
-                            stats.Shikimori++
+                const Json = await Res.json()
+                const Animes = Array.isArray(Json?.data?.animes) ? Json.data.animes : []
+                const Found = new Set()
+                for (const Anime of Animes) {
+                    const MalId = ToPositiveInt(Anime?.malId ?? Anime?.id)
+                    const Type = NormalizeType(Anime?.kind)
+                    if (MalId !== null && Type !== null) {
+                        Found.add(MalId)
+                        if (!FormatById.has(MalId)) {
+                            FormatById.set(MalId, Type)
+                            Stats.Shikimori++
                         }
                     }
                 }
-                markMissedByBatchApi('Shikimori', batch.filter(id => !found.has(id)))
-            } catch (error) {
-                console.warn(`(Shikimori) Network error: ${error.message}. Re-queueing batch...`)
-                shikiLimiter.pause(5_000)
-                requeueFailed(batch)
+                MarkMissedByBatchApi('Shikimori', Batch.filter(Id => !Found.has(Id)))
+            } catch (Error) {
+                console.warn(`(Shikimori) Network error: ${Error.message}. Re-queueing batch...`)
+                ShikiLimiter.Pause(5_000)
+                RequeueFailed(Batch)
             } finally {
-                activeInFlight--
+                ActiveInFlight--
             }
         }
     }
 
-    const runMalWorker = async () => {
-        if (!hasMal) return
-        let windowStart = Date.now()
-        let windowCount = 0
+    const RunMalWorker = async () => {
+        if (!HasMal) return
+        let WindowStart = Date.now()
+        let WindowCount = 0
 
-        while (activeInFlight > 0 || malVerifyQueue.length > 0 || pendingQueue.length > 0) {
-            if (Date.now() >= malHardStopAt) {
-                malStopped = true
-                console.warn(`(MAL) Safety time limit reached (${Math.round(malMaxRuntimeMs / 60_000)}m); leaving remaining IDs to Tenrai + Shikimori.`)
+        while (ActiveInFlight > 0 || MalVerifyQueue.length > 0 || PendingQueue.length > 0) {
+            if (Date.now() >= MalHardStopAt) {
+                MalStopped = true
+                console.warn(`(MAL) Safety time limit reached (${Math.round(MalMaxRuntimeMs / 60_000)}m); leaving remaining IDs to Tenrai + Shikimori.`)
                 break
             }
 
             // Prefer IDs already missed by Tenrai/Shikimori (for final type + HTTP 404 check), otherwise pull live from pending.
-            let chunk = takeBatch(malVerifyQueue, 3)
-            if (chunk.length < 3) {
-                chunk.push(...takeBatch(pendingQueue, 3 - chunk.length))
+            let Chunk = TakeBatch(MalVerifyQueue, 3)
+            if (Chunk.length < 3) {
+                Chunk.push(...TakeBatch(PendingQueue, 3 - Chunk.length))
             }
-            chunk = chunk.filter(id => !formatById.has(id) && !outNotFoundIds?.has(id))
-            if (!chunk.length) {
-                await delay(50)
+            Chunk = Chunk.filter(Id => !FormatById.has(Id) && !OutNotFoundIds?.has(Id))
+            if (!Chunk.length) {
+                await Delay(50)
                 continue
             }
 
-            const elapsed = Date.now() - windowStart
-            if (windowCount >= 180 && elapsed < 60_000) {
-                await delay((60_000 - elapsed) + 500)
-                windowStart = Date.now()
-                windowCount = 0
-            } else if (elapsed >= 60_000) {
-                windowStart = Date.now()
-                windowCount = 0
+            const Elapsed = Date.now() - WindowStart
+            if (WindowCount >= 180 && Elapsed < 60_000) {
+                await Delay((60_000 - Elapsed) + 500)
+                WindowStart = Date.now()
+                WindowCount = 0
+            } else if (Elapsed >= 60_000) {
+                WindowStart = Date.now()
+                WindowCount = 0
             }
 
-            activeInFlight++
-            const startedAt = Date.now()
+            ActiveInFlight++
+            const StartedAt = Date.now()
             try {
-                const results = await Promise.all(chunk.map(id => FetchMalSingle(id, malToken, 2)))
-                windowCount += chunk.length
-                for (let j = 0; j < chunk.length; j++) {
-                    const id = chunk[j]
-                    const res = results[j]
-                    if (res.status === 401 || res.status === 403) {
-                        console.error(`(MAL) Authentication error (${res.status}). Verify your MYANIMELIST_TOKEN secret.`)
+                const Results = await Promise.all(Chunk.map(Id => FetchMalSingle(Id, MalToken, 2)))
+                WindowCount += Chunk.length
+                for (let J = 0; J < Chunk.length; J++) {
+                    const Id = Chunk[J]
+                    const Res = Results[J]
+                    if (Res.Status === 401 || Res.Status === 403) {
+                        console.error(`(MAL) Authentication error (${Res.Status}). Verify your MYANIMELIST_TOKEN secret.`)
                         process.exit(1)
                     }
-                    if (res.status === 404 && outNotFoundIds) {
-                        outNotFoundIds.add(id)
-                    } else if (res.type && !formatById.has(id)) {
-                        formatById.set(id, res.type)
-                        stats.MAL++
-                    } else if (res.status === 0 || res.status === 429 || res.status >= 500) {
-                        requeueFailed([id])
+                    if (Res.Status === 404 && OutNotFoundIds) {
+                        OutNotFoundIds.add(Id)
+                    } else if (Res.Type && !FormatById.has(Id)) {
+                        FormatById.set(Id, Res.Type)
+                        Stats.MAL++
+                    } else if (Res.Status === 0 || Res.Status === 429 || Res.Status >= 500) {
+                        RequeueFailed([Id])
                     }
                 }
             } finally {
-                activeInFlight--
+                ActiveInFlight--
             }
 
-            const spent = Date.now() - startedAt
-            if (spent < 1_000 && (malVerifyQueue.length > 0 || pendingQueue.length > 0)) {
-                await delay(1_000 - spent)
+            const Spent = Date.now() - StartedAt
+            if (Spent < 1_000 && (MalVerifyQueue.length > 0 || PendingQueue.length > 0)) {
+                await Delay(1_000 - Spent)
             }
         }
     }
 
     await Promise.all([
-        runTenraiWorker(),
-        runTenraiWorker(),
-        runShikimoriWorker(),
-        runShikimoriWorker(),
-        runMalWorker()
+        RunTenraiWorker(),
+        RunTenraiWorker(),
+        RunShikimoriWorker(),
+        RunShikimoriWorker(),
+        RunMalWorker()
     ])
 
-    console.log(`(MAL pool live queue) Resolved ${formatById.size} formats (Tenrai=${stats.Tenrai}, Shikimori=${stats.Shikimori}, MAL=${stats.MAL}${malStopped && hasMal ? ', MAL capped' : ''}).`)
-    return formatById
+    console.log(`(MAL pool live queue) Resolved ${FormatById.size} formats (Tenrai=${Stats.Tenrai}, Shikimori=${Stats.Shikimori}, MAL=${Stats.MAL}${MalStopped && HasMal ? ', MAL capped' : ''}).`)
+    return FormatById
 }
 
 // --- Final formatting, tracking stats, and permanent ID reconciliation ---
 
 /**
- * Normalizes field order, strips internal _meta, omits seasons for movies,
+ * Normalizes field order, strips internal _Meta, omits seasons for movies,
  * sorts entries deterministically, and assigns temporary sequential IDs.
  */
-export function FinalizeEntries(rawEntries) {
-    const cleaned = rawEntries.map(Entry => {
-        const type = Entry.Type ?? null
-        const isMovie = type === 'Movie'
+export function FinalizeEntries(RawEntries) {
+    const Cleaned = RawEntries.map(Entry => {
+        const Type = Entry.Type ?? null
+        const IsMovie = Type === 'Movie'
 
-        const tmdbId = isMovie
-            ? (Entry._meta.tmdbMovieId ?? Entry.TmdbId ?? Entry._meta.tmdbShowId ?? null)
-            : (Entry._meta.tmdbShowId ?? Entry.TmdbId ?? Entry._meta.tmdbMovieId ?? null)
+        const TmdbId = IsMovie
+            ? (Entry._Meta.TmdbMovieId ?? Entry.TmdbId ?? Entry._Meta.TmdbShowId ?? null)
+            : (Entry._Meta.TmdbShowId ?? Entry.TmdbId ?? Entry._Meta.TmdbMovieId ?? null)
 
-        const tvdbId = isMovie
-            ? (Entry._meta.tvdbMovieId ?? Entry.TvdbId ?? Entry._meta.tvdbShowId ?? null)
-            : (Entry._meta.tvdbShowId ?? Entry.TvdbId ?? Entry._meta.tvdbMovieId ?? null)
+        const TvdbId = IsMovie
+            ? (Entry._Meta.TvdbMovieId ?? Entry.TvdbId ?? Entry._Meta.TvdbShowId ?? null)
+            : (Entry._Meta.TvdbShowId ?? Entry.TvdbId ?? Entry._Meta.TvdbMovieId ?? null)
 
-        const out = {
+        const Out = {
             Id: 0,
             AniListId: Entry.AniListId,
             MyAnimeListId: Entry.MyAnimeListId,
             ShikimoriId: Entry.MyAnimeListId ?? null,
             AniDbId: Entry.AniDbId,
             KitsuId: Entry.KitsuId,
-            TmdbId: tmdbId,
-            TvdbId: tvdbId,
+            TmdbId,
+            TvdbId,
             ImdbId: Entry.ImdbId,
             SimklId: Entry.SimklId,
             AnimePlanetId: Entry.AnimePlanetId,
@@ -2660,59 +2660,59 @@ export function FinalizeEntries(rawEntries) {
             OtakotakuId: Entry.OtakotakuId,
             LetterboxdId: Entry.LetterboxdId,
             BangumiId: Entry.BangumiId,
-            Type: type
+            Type
         }
 
-        if (!isMovie) {
-            out.TvdbSeason = Array.isArray(Entry.TvdbSeason) && Entry.TvdbSeason.length > 0
+        if (!IsMovie) {
+            Out.TvdbSeason = Array.isArray(Entry.TvdbSeason) && Entry.TvdbSeason.length > 0
                 ? MergeAdjacentSeasonSegments(Entry.TvdbSeason)
                 : null
-            out.TmdbSeason = Array.isArray(Entry.TmdbSeason) && Entry.TmdbSeason.length > 0
+            Out.TmdbSeason = Array.isArray(Entry.TmdbSeason) && Entry.TmdbSeason.length > 0
                 ? MergeAdjacentSeasonSegments(Entry.TmdbSeason)
                 : null
         }
 
-        return out
+        return Out
     })
 
-    const numCmp = (a, b) => {
-        const av = a ?? Infinity
-        const bv = b ?? Infinity
-        return av - bv
+    const NumCmp = (A, B) => {
+        const Av = A ?? Infinity
+        const Bv = B ?? Infinity
+        return Av - Bv
     }
 
-    cleaned.sort((a, b) =>
-        numCmp(a.AniListId, b.AniListId) ||
-        numCmp(a.MyAnimeListId, b.MyAnimeListId) ||
-        numCmp(a.AniDbId, b.AniDbId) ||
-        numCmp(a.KitsuId, b.KitsuId) ||
-        numCmp(a.TmdbId, b.TmdbId) ||
-        numCmp(a.TvdbId, b.TvdbId) ||
-        numCmp(a.SimklId, b.SimklId) ||
-        numCmp(a.AniSearchId, b.AniSearchId) ||
-        numCmp(a.LiveChartId, b.LiveChartId) ||
-        numCmp(a.AnimeNewsNetworkId, b.AnimeNewsNetworkId) ||
-        numCmp(a.AnimeCountdownId, b.AnimeCountdownId) ||
-        numCmp(a.AnnictId, b.AnnictId) ||
-        numCmp(a.TraktId, b.TraktId) ||
-        numCmp(a.ShoboiId, b.ShoboiId) ||
-        numCmp(a.KaizeId, b.KaizeId) ||
-        numCmp(a.NautiljonId, b.NautiljonId) ||
-        numCmp(a.SilverYashaId, b.SilverYashaId) ||
-        numCmp(a.OtakotakuId, b.OtakotakuId) ||
-        numCmp(a.LetterboxdId, b.LetterboxdId) ||
-        numCmp(a.BangumiId, b.BangumiId) ||
-        (a.AnimePlanetId ?? '').localeCompare(b.AnimePlanetId ?? '') ||
-        (a.NotifyId ?? '').localeCompare(b.NotifyId ?? '') ||
-        (a.HikkaId ?? '').localeCompare(b.HikkaId ?? '') ||
-        (a.ImdbId ?? '').localeCompare(b.ImdbId ?? '')
+    Cleaned.sort((A, B) =>
+        NumCmp(A.AniListId, B.AniListId) ||
+        NumCmp(A.MyAnimeListId, B.MyAnimeListId) ||
+        NumCmp(A.AniDbId, B.AniDbId) ||
+        NumCmp(A.KitsuId, B.KitsuId) ||
+        NumCmp(A.TmdbId, B.TmdbId) ||
+        NumCmp(A.TvdbId, B.TvdbId) ||
+        NumCmp(A.SimklId, B.SimklId) ||
+        NumCmp(A.AniSearchId, B.AniSearchId) ||
+        NumCmp(A.LiveChartId, B.LiveChartId) ||
+        NumCmp(A.AnimeNewsNetworkId, B.AnimeNewsNetworkId) ||
+        NumCmp(A.AnimeCountdownId, B.AnimeCountdownId) ||
+        NumCmp(A.AnnictId, B.AnnictId) ||
+        NumCmp(A.TraktId, B.TraktId) ||
+        NumCmp(A.ShoboiId, B.ShoboiId) ||
+        NumCmp(A.KaizeId, B.KaizeId) ||
+        NumCmp(A.NautiljonId, B.NautiljonId) ||
+        NumCmp(A.SilverYashaId, B.SilverYashaId) ||
+        NumCmp(A.OtakotakuId, B.OtakotakuId) ||
+        NumCmp(A.LetterboxdId, B.LetterboxdId) ||
+        NumCmp(A.BangumiId, B.BangumiId) ||
+        (A.AnimePlanetId ?? '').localeCompare(B.AnimePlanetId ?? '') ||
+        (A.NotifyId ?? '').localeCompare(B.NotifyId ?? '') ||
+        (A.HikkaId ?? '').localeCompare(B.HikkaId ?? '') ||
+        (A.ImdbId ?? '').localeCompare(B.ImdbId ?? '')
     )
 
-    for (let i = 0; i < cleaned.length; i++) {
-        cleaned[i].Id = i + 1
+    for (let I = 0; I < Cleaned.length; I++) {
+        Cleaned[I].Id = I + 1
     }
 
-    return cleaned
+    return Cleaned
 }
 
 const TRACK_ID_FIELDS = [
@@ -2743,45 +2743,45 @@ const TRACK_ID_FIELDS = [
     'BangumiId'
 ]
 
-export function CompressIdRanges(ids) {
-    if (!ids || ids.length === 0) return null
-    const sorted = [...new Set(ids)].sort((a, b) => a - b)
-    const parts = []
-    let start = sorted[0]
-    let end = sorted[0]
+export function CompressIdRanges(Ids) {
+    if (!Ids || Ids.length === 0) return null
+    const Sorted = [...new Set(Ids)].sort((A, B) => A - B)
+    const Parts = []
+    let Start = Sorted[0]
+    let End = Sorted[0]
 
-    for (let i = 1; i < sorted.length; i++) {
-        if (sorted[i] === end + 1) {
-            end = sorted[i]
+    for (let I = 1; I < Sorted.length; I++) {
+        if (Sorted[I] === End + 1) {
+            End = Sorted[I]
         } else {
-            parts.push(start === end ? String(start) : `${start}-${end}`)
-            start = sorted[i]
-            end = sorted[i]
+            Parts.push(Start === End ? String(Start) : `${Start}-${End}`)
+            Start = Sorted[I]
+            End = Sorted[I]
         }
     }
-    parts.push(start === end ? String(start) : `${start}-${end}`)
-    return parts.join(', ')
+    Parts.push(Start === End ? String(Start) : `${Start}-${End}`)
+    return Parts.join(', ')
 }
 
 /**
  * Builds the Entry, MissingEntry, and MissingsId report saved to data/tracks.json.
  */
-export function BuildTracksStats(entries) {
-    const entryCounts = {
-        Total: entries.length
+export function BuildTracksStats(Entries) {
+    const EntryCounts = {
+        Total: Entries.length
     }
-    const missingCounts = {}
-    const missingIdLists = {}
+    const MissingCounts = {}
+    const MissingIdLists = {}
 
-    for (const field of TRACK_ID_FIELDS) {
-        entryCounts[field] = 0
-        missingCounts[field] = 0
-        missingIdLists[field] = []
+    for (const Field of TRACK_ID_FIELDS) {
+        EntryCounts[Field] = 0
+        MissingCounts[Field] = 0
+        MissingIdLists[Field] = []
     }
 
-    entryCounts.TvdbSeason = 0
-    entryCounts.TmdbSeason = 0
-    entryCounts.Type = {
+    EntryCounts.TvdbSeason = 0
+    EntryCounts.TmdbSeason = 0
+    EntryCounts.Type = {
         'Tv Show': 0,
         'Special': 0,
         'OVA': 0,
@@ -2793,85 +2793,85 @@ export function BuildTracksStats(entries) {
         'Unknown': 0
     }
 
-    missingCounts.Type = 0
-    missingCounts.TvdbSeason = 0
-    missingCounts.TmdbSeason = 0
+    MissingCounts.Type = 0
+    MissingCounts.TvdbSeason = 0
+    MissingCounts.TmdbSeason = 0
 
-    missingIdLists.Type = []
-    missingIdLists.TvdbSeason = []
-    missingIdLists.TmdbSeason = []
+    MissingIdLists.Type = []
+    MissingIdLists.TvdbSeason = []
+    MissingIdLists.TmdbSeason = []
 
-    for (const Entry of entries) {
-        for (const field of TRACK_ID_FIELDS) {
-            if (Entry[field] !== null && Entry[field] !== undefined) {
-                entryCounts[field]++
+    for (const Entry of Entries) {
+        for (const Field of TRACK_ID_FIELDS) {
+            if (Entry[Field] !== null && Entry[Field] !== undefined) {
+                EntryCounts[Field]++
             } else {
-                missingCounts[field]++
-                missingIdLists[field].push(Entry.Id)
+                MissingCounts[Field]++
+                MissingIdLists[Field].push(Entry.Id)
             }
         }
 
-        const typeKey = Entry.Type && Object.prototype.hasOwnProperty.call(entryCounts.Type, Entry.Type)
+        const TypeKey = Entry.Type && Object.prototype.hasOwnProperty.call(EntryCounts.Type, Entry.Type)
             ? Entry.Type
             : 'Unknown'
-        entryCounts.Type[typeKey]++
+        EntryCounts.Type[TypeKey]++
 
-        if (typeKey === 'Unknown') {
-            missingCounts.Type++
-            missingIdLists.Type.push(Entry.Id)
+        if (TypeKey === 'Unknown') {
+            MissingCounts.Type++
+            MissingIdLists.Type.push(Entry.Id)
         }
 
         if (Entry.Type !== 'Movie') {
             if (Entry.TvdbSeason !== null && Entry.TvdbSeason !== undefined) {
-                entryCounts.TvdbSeason++
+                EntryCounts.TvdbSeason++
             } else {
-                missingCounts.TvdbSeason++
-                missingIdLists.TvdbSeason.push(Entry.Id)
+                MissingCounts.TvdbSeason++
+                MissingIdLists.TvdbSeason.push(Entry.Id)
             }
 
             if (Entry.TmdbSeason !== null && Entry.TmdbSeason !== undefined) {
-                entryCounts.TmdbSeason++
+                EntryCounts.TmdbSeason++
             } else {
-                missingCounts.TmdbSeason++
-                missingIdLists.TmdbSeason.push(Entry.Id)
+                MissingCounts.TmdbSeason++
+                MissingIdLists.TmdbSeason.push(Entry.Id)
             }
         }
     }
 
-    const missingsId = {}
-    for (const [key, ids] of Object.entries(missingIdLists)) {
-        missingsId[key] = CompressIdRanges(ids)
+    const MissingsId = {}
+    for (const [Key, Ids] of Object.entries(MissingIdLists)) {
+        MissingsId[Key] = CompressIdRanges(Ids)
     }
 
     return {
-        Entry: entryCounts,
-        MissingEntry: missingCounts,
-        MissingsId: missingsId
+        Entry: EntryCounts,
+        MissingEntry: MissingCounts,
+        MissingsId
     }
 }
 
-function SortSeasonMap(seasonVal) {
-    if (seasonVal === null || seasonVal === undefined) return null
-    if (Array.isArray(seasonVal)) {
-        return seasonVal.map(seg => ({
-            Season: seg.Season ?? null,
-            Start: seg.Start ?? null,
-            End: seg.End ?? null
+function SortSeasonMap(SeasonVal) {
+    if (SeasonVal === null || SeasonVal === undefined) return null
+    if (Array.isArray(SeasonVal)) {
+        return SeasonVal.map(Seg => ({
+            Season: Seg.Season ?? null,
+            Start: Seg.Start ?? null,
+            End: Seg.End ?? null
         }))
     }
-    if (typeof seasonVal !== 'object') return seasonVal
-    const sorted = {}
-    for (const key of Object.keys(seasonVal).sort((a, b) => Number(a) - Number(b))) {
-        const range = seasonVal[key]
-        sorted[key] = range && typeof range === 'object'
-            ? { Start: range.Start ?? null, End: range.End ?? null }
-            : range
+    if (typeof SeasonVal !== 'object') return SeasonVal
+    const Sorted = {}
+    for (const Key of Object.keys(SeasonVal).sort((A, B) => Number(A) - Number(B))) {
+        const Range = SeasonVal[Key]
+        Sorted[Key] = Range && typeof Range === 'object'
+            ? { Start: Range.Start ?? null, End: Range.End ?? null }
+            : Range
     }
-    return sorted
+    return Sorted
 }
 
 function CanonicalizeEntryForCompare(Entry) {
-    const base = {
+    const Base = {
         AniListId: Entry.AniListId ?? null,
         MyAnimeListId: Entry.MyAnimeListId ?? null,
         ShikimoriId: Entry.ShikimoriId ?? null,
@@ -2901,13 +2901,13 @@ function CanonicalizeEntryForCompare(Entry) {
     }
 
     if ('TvdbSeason' in Entry) {
-        base.TvdbSeason = SortSeasonMap(Entry.TvdbSeason)
+        Base.TvdbSeason = SortSeasonMap(Entry.TvdbSeason)
     }
     if ('TmdbSeason' in Entry) {
-        base.TmdbSeason = SortSeasonMap(Entry.TmdbSeason)
+        Base.TmdbSeason = SortSeasonMap(Entry.TmdbSeason)
     }
 
-    return base
+    return Base
 }
 
 const MATCH_WEIGHTS = [
@@ -2941,212 +2941,212 @@ const MATCH_WEIGHTS = [
  * Preserves permanent entry IDs by matching unchanged entries first,
  * then matching changed entries by weighted ID overlap.
  */
-export function ReconcileWithExisting(freshEntries, previousEntries) {
-    if (!previousEntries || previousEntries.length === 0) {
+export function ReconcileWithExisting(FreshEntries, PreviousEntries) {
+    if (!PreviousEntries || PreviousEntries.length === 0) {
         return {
-            entries: freshEntries,
-            changed: freshEntries.length > 0,
-            added: freshEntries.length,
-            updated: 0,
-            removed: 0
+            Entries: FreshEntries,
+            Changed: FreshEntries.length > 0,
+            Added: FreshEntries.length,
+            Updated: 0,
+            Removed: 0
         }
     }
 
-    let maxId = 0
-    const oldExactBuckets = new Map()
+    let MaxId = 0
+    const OldExactBuckets = new Map()
 
-    for (let i = 0; i < previousEntries.length; i++) {
-        const oldEntry = previousEntries[i]
-        const numericId = Number(oldEntry.Id)
-        if (Number.isInteger(numericId) && numericId > maxId) maxId = numericId
+    for (let I = 0; I < PreviousEntries.length; I++) {
+        const OldEntry = PreviousEntries[I]
+        const NumericId = Number(OldEntry.Id)
+        if (Number.isInteger(NumericId) && NumericId > MaxId) MaxId = NumericId
 
-        const sig = JSON.stringify(CanonicalizeEntryForCompare(oldEntry))
-        if (!oldExactBuckets.has(sig)) oldExactBuckets.set(sig, [])
-        oldExactBuckets.get(sig).push(i)
+        const Sig = JSON.stringify(CanonicalizeEntryForCompare(OldEntry))
+        if (!OldExactBuckets.has(Sig)) OldExactBuckets.set(Sig, [])
+        OldExactBuckets.get(Sig).push(I)
     }
 
-    const matchedOldIndices = new Set()
-    const matchedFreshToOld = new Map()
+    const MatchedOldIndices = new Set()
+    const MatchedFreshToOld = new Map()
 
     // Stage 1: Exact whole-entry match first (ignoring Id).
     // Guarantees zero false diffs for unchanged entries, even when multiple entries share an ID.
-    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
-        const freshSig = JSON.stringify(CanonicalizeEntryForCompare(freshEntries[fIdx]))
-        const bucket = oldExactBuckets.get(freshSig)
-        if (!bucket) continue
+    for (let FIdx = 0; FIdx < FreshEntries.length; FIdx++) {
+        const FreshSig = JSON.stringify(CanonicalizeEntryForCompare(FreshEntries[FIdx]))
+        const Bucket = OldExactBuckets.get(FreshSig)
+        if (!Bucket) continue
 
-        while (bucket.length > 0) {
-            const candidateOldIdx = bucket.shift()
-            if (!matchedOldIndices.has(candidateOldIdx)) {
-                matchedOldIndices.add(candidateOldIdx)
-                matchedFreshToOld.set(fIdx, { oldIdx: candidateOldIdx, isSame: true })
+        while (Bucket.length > 0) {
+            const CandidateOldIdx = Bucket.shift()
+            if (!MatchedOldIndices.has(CandidateOldIdx)) {
+                MatchedOldIndices.add(CandidateOldIdx)
+                MatchedFreshToOld.set(FIdx, { OldIdx: CandidateOldIdx, IsSame: true })
                 break
             }
         }
     }
 
     // Stage 2: Match remaining changed entries by multi-value ID indexes (preserving permanent Id).
-    const unmatchedFreshIndices = []
-    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
-        if (!matchedFreshToOld.has(fIdx)) unmatchedFreshIndices.push(fIdx)
+    const UnmatchedFreshIndices = []
+    for (let FIdx = 0; FIdx < FreshEntries.length; FIdx++) {
+        if (!MatchedFreshToOld.has(FIdx)) UnmatchedFreshIndices.push(FIdx)
     }
 
-    if (unmatchedFreshIndices.length > 0 && matchedOldIndices.size < previousEntries.length) {
-        const oldMultiIndexes = new Map(MATCH_WEIGHTS.map(([key]) => [key, new Map()]))
+    if (UnmatchedFreshIndices.length > 0 && MatchedOldIndices.size < PreviousEntries.length) {
+        const OldMultiIndexes = new Map(MATCH_WEIGHTS.map(([Key]) => [Key, new Map()]))
 
-        for (let i = 0; i < previousEntries.length; i++) {
-            if (matchedOldIndices.has(i)) continue
-            const oldEntry = previousEntries[i]
-            for (const [key] of MATCH_WEIGHTS) {
-                const val = oldEntry[key]
-                if (val === null || val === undefined) continue
-                const map = oldMultiIndexes.get(key)
-                if (!map.has(val)) map.set(val, [])
-                map.get(val).push(i)
+        for (let I = 0; I < PreviousEntries.length; I++) {
+            if (MatchedOldIndices.has(I)) continue
+            const OldEntry = PreviousEntries[I]
+            for (const [Key] of MATCH_WEIGHTS) {
+                const Val = OldEntry[Key]
+                if (Val === null || Val === undefined) continue
+                const IndexMap = OldMultiIndexes.get(Key)
+                if (!IndexMap.has(Val)) IndexMap.set(Val, [])
+                IndexMap.get(Val).push(I)
             }
         }
 
-        const hasIdConflict = (oldEntry, newEntry) => {
-            if (newEntry.AniListId !== null && oldEntry.AniListId != null && newEntry.AniListId !== oldEntry.AniListId) {
+        const HasIdConflict = (OldEntry, NewEntry) => {
+            if (NewEntry.AniListId !== null && OldEntry.AniListId != null && NewEntry.AniListId !== OldEntry.AniListId) {
                 return true
             }
-            if (newEntry.MyAnimeListId !== null && oldEntry.MyAnimeListId != null && newEntry.MyAnimeListId !== oldEntry.MyAnimeListId) {
+            if (NewEntry.MyAnimeListId !== null && OldEntry.MyAnimeListId != null && NewEntry.MyAnimeListId !== OldEntry.MyAnimeListId) {
                 return true
             }
             return false
         }
 
-        const candidatePairs = []
-        for (const fIdx of unmatchedFreshIndices) {
-            const fresh = freshEntries[fIdx]
-            const seenOldForFresh = new Set()
+        const CandidatePairs = []
+        for (const FIdx of UnmatchedFreshIndices) {
+            const Fresh = FreshEntries[FIdx]
+            const SeenOldForFresh = new Set()
 
-            for (const [key] of MATCH_WEIGHTS) {
-                const val = fresh[key]
-                if (val === null || val === undefined) continue
-                const oldList = oldMultiIndexes.get(key).get(val)
-                if (!oldList) continue
+            for (const [Key] of MATCH_WEIGHTS) {
+                const Val = Fresh[Key]
+                if (Val === null || Val === undefined) continue
+                const OldList = OldMultiIndexes.get(Key).get(Val)
+                if (!OldList) continue
 
-                for (const oldIdx of oldList) {
-                    if (seenOldForFresh.has(oldIdx)) continue
-                    seenOldForFresh.add(oldIdx)
+                for (const OldIdx of OldList) {
+                    if (SeenOldForFresh.has(OldIdx)) continue
+                    SeenOldForFresh.add(OldIdx)
 
-                    const oldEntry = previousEntries[oldIdx]
-                    if (hasIdConflict(oldEntry, fresh)) continue
+                    const OldEntry = PreviousEntries[OldIdx]
+                    if (HasIdConflict(OldEntry, Fresh)) continue
 
-                    let score = 0
-                    for (const [wKey, weight] of MATCH_WEIGHTS) {
-                        if (fresh[wKey] !== null && fresh[wKey] !== undefined && fresh[wKey] === oldEntry[wKey]) {
-                            score += weight
+                    let Score = 0
+                    for (const [WKey, Weight] of MATCH_WEIGHTS) {
+                        if (Fresh[WKey] !== null && Fresh[WKey] !== undefined && Fresh[WKey] === OldEntry[WKey]) {
+                            Score += Weight
                         }
                     }
-                    if (fresh.Type !== null && fresh.Type === oldEntry.Type) {
-                        score += 5
+                    if (Fresh.Type !== null && Fresh.Type === OldEntry.Type) {
+                        Score += 5
                     }
 
-                    if (score > 0) {
-                        candidatePairs.push({ fIdx, oldIdx, score, oldId: Number(oldEntry.Id) || 0 })
+                    if (Score > 0) {
+                        CandidatePairs.push({ FIdx, OldIdx, Score, OldId: Number(OldEntry.Id) || 0 })
                     }
                 }
             }
         }
 
-        candidatePairs.sort((a, b) =>
-            b.score - a.score ||
-            a.oldId - b.oldId ||
-            a.fIdx - b.fIdx
+        CandidatePairs.sort((A, B) =>
+            B.Score - A.Score ||
+            A.OldId - B.OldId ||
+            A.FIdx - B.FIdx
         )
 
-        for (const pair of candidatePairs) {
-            if (matchedFreshToOld.has(pair.fIdx) || matchedOldIndices.has(pair.oldIdx)) continue
-            matchedFreshToOld.set(pair.fIdx, { oldIdx: pair.oldIdx, isSame: false })
-            matchedOldIndices.add(pair.oldIdx)
+        for (const Pair of CandidatePairs) {
+            if (MatchedFreshToOld.has(Pair.FIdx) || MatchedOldIndices.has(Pair.OldIdx)) continue
+            MatchedFreshToOld.set(Pair.FIdx, { OldIdx: Pair.OldIdx, IsSame: false })
+            MatchedOldIndices.add(Pair.OldIdx)
         }
     }
 
-    const reconciled = []
-    let added = 0
-    let updated = 0
+    const Reconciled = []
+    let Added = 0
+    let Updated = 0
 
-    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
-        const fresh = freshEntries[fIdx]
-        const match = matchedFreshToOld.get(fIdx)
+    for (let FIdx = 0; FIdx < FreshEntries.length; FIdx++) {
+        const Fresh = FreshEntries[FIdx]
+        const Match = MatchedFreshToOld.get(FIdx)
 
-        if (match) {
-            const oldEntry = previousEntries[match.oldIdx]
-            if (match.isSame) {
-                reconciled.push(oldEntry)
+        if (Match) {
+            const OldEntry = PreviousEntries[Match.OldIdx]
+            if (Match.IsSame) {
+                Reconciled.push(OldEntry)
             } else {
                 // Replace the entire entry with fresh data while keeping only its permanent Id
-                reconciled.push({ ...fresh, Id: oldEntry.Id })
-                updated++
+                Reconciled.push({ ...Fresh, Id: OldEntry.Id })
+                Updated++
             }
         } else {
-            reconciled.push({ ...fresh, Id: ++maxId })
-            added++
+            Reconciled.push({ ...Fresh, Id: ++MaxId })
+            Added++
         }
     }
 
-    const removed = previousEntries.length - matchedOldIndices.size
-    reconciled.sort((a, b) => a.Id - b.Id)
+    const Removed = PreviousEntries.length - MatchedOldIndices.size
+    Reconciled.sort((A, B) => A.Id - B.Id)
 
     return {
-        entries: reconciled,
-        changed: added > 0 || updated > 0 || removed > 0,
-        added,
-        updated,
-        removed
+        Entries: Reconciled,
+        Changed: Added > 0 || Updated > 0 || Removed > 0,
+        Added,
+        Updated,
+        Removed
     }
 }
 
-async function FetchSourceJson(name, url) {
-    console.log(`Downloading ${name} from ${url}...`)
-    const res = await fetch(url)
-    if (!res.ok) {
-        throw new Error(`Failed downloading ${name}: HTTP ${res.status}`)
+async function FetchSourceJson(Name, Url) {
+    console.log(`Downloading ${Name} from ${Url}...`)
+    const Res = await fetch(Url)
+    if (!Res.ok) {
+        throw new Error(`Failed downloading ${Name}: HTTP ${Res.status}`)
     }
-    return await res.json()
+    return await Res.json()
 }
 
 // --- Main workflow runner ---
 
 export async function RunMappingsWorker() {
-    fs.mkdirSync(DATA_DIR, { recursive: true })
+    Fs.mkdirSync(DATA_DIR, { recursive: true })
 
-    const [{ previousEntries, cachedTypeIndexes }, previousTracks] = await Promise.all([
+    const [{ PreviousEntries, CachedTypeIndexes }, PreviousTracks] = await Promise.all([
         LoadExistingMappings(MAPPINGS_PATH),
         LoadExistingTracks(TRACKS_PATH)
     ])
-    console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
+    console.log(`Loaded ${PreviousEntries.length} existing entries for cache & comparison.`)
 
-    const [anibridgeData, fribbData, animeApiData, armData, kometaData, bangumiData, animapData, xmlText, ongoingSubData] = await Promise.all([
-        FetchSourceJson('AniBridge (episodes only)', SOURCES.Anibridge).catch(err => {
-            console.warn(`AniBridge unavailable (${err.message}); falling back to animap/XML/Fribb season order.`)
+    const [AnibridgeData, FribbData, AnimeApiData, ArmData, KometaData, BangumiData, AnimapData, XmlText, OngoingSubData] = await Promise.all([
+        FetchSourceJson('AniBridge (episodes only)', SOURCES.Anibridge).catch(Err => {
+            console.warn(`AniBridge unavailable (${Err.message}); falling back to animap/XML/Fribb season order.`)
             return null
         }),
         FetchSourceJson('Fribb anime-lists', SOURCES.Fribb),
         FetchSourceJson('AnimeAPI', SOURCES.AnimeApi),
         FetchSourceJson('ARM', SOURCES.Arm),
-        FetchSourceJson('Kometa Anime-IDs', SOURCES.Kometa).catch(err => {
-            console.warn(`Kometa Anime-IDs unavailable (${err.message}); skipping Kometa backfill.`)
+        FetchSourceJson('Kometa Anime-IDs', SOURCES.Kometa).catch(Err => {
+            console.warn(`Kometa Anime-IDs unavailable (${Err.message}); skipping Kometa backfill.`)
             return null
         }),
-        FetchSourceJson('bangumi-data', SOURCES.BangumiData).catch(err => {
-            console.warn(`bangumi-data unavailable (${err.message}); skipping Bangumi backfill.`)
+        FetchSourceJson('bangumi-data', SOURCES.BangumiData).catch(Err => {
+            console.warn(`bangumi-data unavailable (${Err.message}); skipping Bangumi backfill.`)
             return null
         }),
-        FetchSourceJson('animap', SOURCES.Animap).catch(err => {
-            console.warn(`animap unavailable (${err.message}); falling back to XML/Fribb/AniBridge season order.`)
+        FetchSourceJson('animap', SOURCES.Animap).catch(Err => {
+            console.warn(`animap unavailable (${Err.message}); falling back to XML/Fribb/AniBridge season order.`)
             return null
         }),
         fetch(SOURCES.AnimeListsXml)
-            .then(res => (res.ok ? res.text() : null))
-            .catch(err => {
-                console.warn(`Anime-Lists XML unavailable (${err.message}); falling back to Fribb/AniBridge season order.`)
+            .then(Res => (Res.ok ? Res.text() : null))
+            .catch(Err => {
+                console.warn(`Anime-Lists XML unavailable (${Err.message}); falling back to Fribb/AniBridge season order.`)
                 return null
             }),
-        FetchSourceJson('AnimeSchedules ongoing sub', SOURCES.OngoingSub).catch(err => {
-            console.warn(`AnimeSchedules sub.json unavailable (${err.message}); skipping ongoing sub check.`)
+        FetchSourceJson('AnimeSchedules ongoing sub', SOURCES.OngoingSub).catch(Err => {
+            console.warn(`AnimeSchedules sub.json unavailable (${Err.message}); skipping ongoing sub check.`)
             return null
         })
     ])
@@ -3154,166 +3154,166 @@ export async function RunMappingsWorker() {
     const Store = new MappingStore()
 
     console.log('Step 1: Processing Fribb anime-lists (base)...')
-    ProcessFribbMappings(Store, fribbData)
+    ProcessFribbMappings(Store, FribbData)
     console.log(`Entries after Fribb: ${Store.Entries.length}`)
 
     console.log('Step 2: Merging AnimeAPI...')
-    ProcessAnimeApiMappings(Store, animeApiData)
+    ProcessAnimeApiMappings(Store, AnimeApiData)
     console.log(`Entries after AnimeAPI: ${Store.Entries.length}`)
 
     console.log('Step 3: Merging ARM (AniList & MAL IDs only)...')
-    ProcessArmMappings(Store, armData)
+    ProcessArmMappings(Store, ArmData)
     console.log(`Entries after ARM: ${Store.Entries.length}`)
 
     console.log('Step 4: Merging Kometa Anime-IDs (filling missing existing IDs only)...')
-    ProcessKometaMappings(Store, kometaData)
+    ProcessKometaMappings(Store, KometaData)
 
     console.log('Step 5: Merging bangumi-data (BangumiId & missing existing IDs only)...')
-    ProcessBangumiDataMappings(Store, bangumiData)
+    ProcessBangumiDataMappings(Store, BangumiData)
 
-    const mergedExtras = Store.Consolidate()
-    console.log(`Consolidated ${mergedExtras} conflict-free duplicate rows across AniListId & MyAnimeListId. Total entries: ${Store.Entries.length}`)
+    const MergedExtras = Store.Consolidate()
+    console.log(`Consolidated ${MergedExtras} conflict-free duplicate rows across AniListId & MyAnimeListId. Total entries: ${Store.Entries.length}`)
     Store.EnrichBySecondaryIds()
 
-    const cacheHits = ApplyCachedTypes(Store.Entries, cachedTypeIndexes)
-    console.log(`Applied cached formats from mappings.json: ${cacheHits} entries skipped API lookup.`)
+    const CacheHits = ApplyCachedTypes(Store.Entries, CachedTypeIndexes)
+    console.log(`Applied cached formats from mappings.json: ${CacheHits} entries skipped API lookup.`)
 
     // Unified batch lookup across AniList (30/min, 1/s) + Taizen (120/min, 2/s) = 150 req/min.
     // Always requests { id idMal format } in packed 50-anime batches covering missing Type,
     // missing AniListId / MyAnimeListId, and duplicate AniListId / MyAnimeListId checks together.
-    const dupCoreIds = CollectDuplicateCoreIds(Store.Entries)
-    const alIdsToFetch = new Set(dupCoreIds.anilistIds)
-    const malIdsToFetch = new Set(dupCoreIds.malIds)
+    const DupCoreIds = CollectDuplicateCoreIds(Store.Entries)
+    const AlIdsToFetch = new Set(DupCoreIds.AnilistIds)
+    const MalIdsToFetch = new Set(DupCoreIds.MalIds)
 
-    for (const e of Store.Entries) {
-        if (e.AniListId !== null && (e.Type === null || e.MyAnimeListId === null)) {
-            alIdsToFetch.add(e.AniListId)
+    for (const Item of Store.Entries) {
+        if (Item.AniListId !== null && (Item.Type === null || Item.MyAnimeListId === null)) {
+            AlIdsToFetch.add(Item.AniListId)
         }
-        if (e.MyAnimeListId !== null && (e.AniListId === null || (e.Type === null && e.AniListId === null))) {
-            malIdsToFetch.add(e.MyAnimeListId)
+        if (Item.MyAnimeListId !== null && (Item.AniListId === null || (Item.Type === null && Item.AniListId === null))) {
+            MalIdsToFetch.add(Item.MyAnimeListId)
         }
     }
 
-    const allAniListIdsToFetch = [...alIdsToFetch]
-    const allMalIdsToFetch = [...malIdsToFetch]
-    const missingAlIds = new Set()
-    const notFoundMalIds = new Set()
+    const AllAniListIdsToFetch = [...AlIdsToFetch]
+    const AllMalIdsToFetch = [...MalIdsToFetch]
+    const MissingAlIds = new Set()
+    const NotFoundMalIds = new Set()
 
-    const sharedPool = CreateAniListRateLimiter()
-    const { anilistById, anilistByMal } = await FetchAniListAndTaizenPool(
-        allAniListIdsToFetch,
-        allMalIdsToFetch,
-        sharedPool,
-        missingAlIds
+    const SharedPool = CreateAniListRateLimiter()
+    const { AnilistById, AnilistByMal } = await FetchAniListAndTaizenPool(
+        AllAniListIdsToFetch,
+        AllMalIdsToFetch,
+        SharedPool,
+        MissingAlIds
     )
 
-    if (allAniListIdsToFetch.length === 0 && allMalIdsToFetch.length === 0) {
+    if (AllAniListIdsToFetch.length === 0 && AllMalIdsToFetch.length === 0) {
         console.log('No AniList + Taizen ID or format lookups needed.')
     }
 
     for (const Entry of Store.Entries) {
         if (Entry.Type === null && Entry.AniListId !== null) {
-            const found = anilistById.get(Entry.AniListId)?.format
-            if (found) Entry.Type = found
+            const Found = AnilistById.get(Entry.AniListId)?.Format
+            if (Found) Entry.Type = Found
         }
         if (Entry.Type === null && Entry.MyAnimeListId !== null) {
-            const found = anilistByMal.get(Entry.MyAnimeListId)?.format
-            if (found) Entry.Type = found
+            const Found = AnilistByMal.get(Entry.MyAnimeListId)?.Format
+            if (Found) Entry.Type = Found
         }
     }
 
-    ResolveAniListMalDuplicates(Store, anilistById, anilistByMal)
-    BackfillCoreIdsFromMedia(Store, anilistById, anilistByMal)
-    if (missingAlIds.size > 0) {
-        RemoveNotFoundCoreIds(Store, missingAlIds, notFoundMalIds)
+    ResolveAniListMalDuplicates(Store, AnilistById, AnilistByMal)
+    BackfillCoreIdsFromMedia(Store, AnilistById, AnilistByMal)
+    if (MissingAlIds.size > 0) {
+        RemoveNotFoundCoreIds(Store, MissingAlIds, NotFoundMalIds)
     }
 
     // Report silent AniListId <-> MyAnimeListId mismatches caught during the same AniList+Taizen pass (#19B)
-    let silentMismatches = 0
-    for (const rec of Store.Entries) {
-        if (rec.AniListId === null || rec.MyAnimeListId === null) continue
-        const officialMal = anilistById.get(rec.AniListId)?.idMal ?? null
-        if (officialMal !== null && officialMal !== rec.MyAnimeListId) {
-            silentMismatches++
+    let SilentMismatches = 0
+    for (const Rec of Store.Entries) {
+        if (Rec.AniListId === null || Rec.MyAnimeListId === null) continue
+        const OfficialMal = AnilistById.get(Rec.AniListId)?.IdMal ?? null
+        if (OfficialMal !== null && OfficialMal !== Rec.MyAnimeListId) {
+            SilentMismatches++
         }
     }
-    if (silentMismatches > 0) {
-        console.warn(`Detected ${silentMismatches} silent AniListId <-> MyAnimeListId mismatches against AniList+Taizen.`)
+    if (SilentMismatches > 0) {
+        console.warn(`Detected ${SilentMismatches} silent AniListId <-> MyAnimeListId mismatches against AniList+Taizen.`)
     }
 
-    const malPoolNeeded = [...new Set(
+    const MalPoolNeeded = [...new Set(
         Store.Entries
-            .filter(e => e.Type === null && e.MyAnimeListId !== null)
-            .map(e => e.MyAnimeListId)
+            .filter(Item => Item.Type === null && Item.MyAnimeListId !== null)
+            .map(Item => Item.MyAnimeListId)
     )]
 
-    if (malPoolNeeded.length > 0) {
-        const malToken = process.env.MYANIMELIST_TOKEN?.trim()
-        const malPoolFormats = await FetchMalFormatsPool(malPoolNeeded, malToken, notFoundMalIds)
+    if (MalPoolNeeded.length > 0) {
+        const MalToken = process.env.MYANIMELIST_TOKEN?.trim()
+        const MalPoolFormats = await FetchMalFormatsPool(MalPoolNeeded, MalToken, NotFoundMalIds)
         for (const Entry of Store.Entries) {
             if (Entry.Type === null && Entry.MyAnimeListId !== null) {
-                const found = malPoolFormats.get(Entry.MyAnimeListId)
-                if (found) Entry.Type = found
+                const Found = MalPoolFormats.get(Entry.MyAnimeListId)
+                if (Found) Entry.Type = Found
             }
         }
-        if (notFoundMalIds.size > 0) {
-            RemoveNotFoundCoreIds(Store, new Set(), notFoundMalIds)
+        if (NotFoundMalIds.size > 0) {
+            RemoveNotFoundCoreIds(Store, new Set(), NotFoundMalIds)
         }
     } else {
         console.log('No Tenrai + Shikimori + MyAnimeList format lookups needed.')
     }
 
     // Last-resort Type fallback from Fribb only when cache + AniList+Taizen + MAL + Shikimori had nothing (#17A)
-    let fribbTypeFallbackCount = 0
+    let FribbTypeFallbackCount = 0
     for (const Entry of Store.Entries) {
-        if (Entry.Type === null && Entry._meta?.fribbType) {
-            Entry.Type = Entry._meta.fribbType
-            fribbTypeFallbackCount++
+        if (Entry.Type === null && Entry._Meta?.FribbType) {
+            Entry.Type = Entry._Meta.FribbType
+            FribbTypeFallbackCount++
         }
     }
-    if (fribbTypeFallbackCount > 0) {
-        console.log(`Applied Fribb fallback Type for ${fribbTypeFallbackCount} unresolved entries.`)
+    if (FribbTypeFallbackCount > 0) {
+        console.log(`Applied Fribb fallback Type for ${FribbTypeFallbackCount} unresolved entries.`)
     }
 
     // Deduplicate remaining unique 1-to-1 IDs after Type lookups finish.
     // AniDbId keeps different known types and known+unknown pairs; show-level IDs are untouched.
     DeduplicateUniqueIds(Store)
-    FixSharedAniDbIdsFromAnimap(Store, animapData)
+    FixSharedAniDbIdsFromAnimap(Store, AnimapData)
 
     console.log('Step 6: Applying ordered TvdbSeason / TmdbSeason segments (animap -> XML -> Fribb -> AniBridge)...')
-    ApplyOrderedSeasonSegments(Store.Entries, animapData, xmlText, anibridgeData)
+    ApplyOrderedSeasonSegments(Store.Entries, AnimapData, XmlText, AnibridgeData)
 
-    const freshEntries = FinalizeEntries(Store.Entries)
-    const ongoingAnilistIds = CollectOngoingAniListIds(ongoingSubData)
-    ApplyOngoingOpenEnds(freshEntries, ongoingAnilistIds)
-    const { entries: finalEntries, changed, added, updated, removed } = ReconcileWithExisting(freshEntries, previousEntries)
+    const FreshEntries = FinalizeEntries(Store.Entries)
+    const OngoingAnilistIds = CollectOngoingAniListIds(OngoingSubData)
+    ApplyOngoingOpenEnds(FreshEntries, OngoingAnilistIds)
+    const { Entries: FinalEntries, Changed, Added, Updated, Removed } = ReconcileWithExisting(FreshEntries, PreviousEntries)
 
-    const tracks = BuildTracksStats(finalEntries)
-    const tracksChanged = !fs.existsSync(TRACKS_PATH) ||
-        JSON.stringify(tracks) !== JSON.stringify(previousTracks)
+    const Tracks = BuildTracksStats(FinalEntries)
+    const TracksChanged = !Fs.existsSync(TRACKS_PATH) ||
+        JSON.stringify(Tracks) !== JSON.stringify(PreviousTracks)
 
-    if (changed) {
-        const output = [...finalEntries, { LastUpdated: NowUnixSeconds() }]
-        fs.writeFileSync(MAPPINGS_PATH, JSON.stringify(output, null, 2))
-        console.log(`Saved ${finalEntries.length} mappings to ${MAPPINGS_PATH} (+${added} added, ${updated} replaced, ${removed} removed).`)
+    if (Changed) {
+        const Output = [...FinalEntries, { LastUpdated: NowUnixSeconds() }]
+        Fs.writeFileSync(MAPPINGS_PATH, JSON.stringify(Output, null, 2))
+        console.log(`Saved ${FinalEntries.length} mappings to ${MAPPINGS_PATH} (+${Added} added, ${Updated} replaced, ${Removed} removed).`)
     } else {
         console.log('No changes detected in mappings. Skipping write to data/mappings.json.')
     }
 
-    if (tracksChanged) {
-        fs.writeFileSync(TRACKS_PATH, JSON.stringify(tracks, null, 2))
-        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.AniListId}).`)
+    if (TracksChanged) {
+        Fs.writeFileSync(TRACKS_PATH, JSON.stringify(Tracks, null, 2))
+        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${Tracks.Entry.Total}, AniList: ${Tracks.Entry.AniListId}).`)
     } else {
         console.log('No changes detected in tracks. Skipping write to data/tracks.json.')
     }
 
     return {
-        Changed: changed,
-        TracksChanged: tracksChanged,
-        Count: finalEntries.length,
-        Added: added,
-        Updated: updated,
-        Removed: removed,
-        Tracks: tracks
+        Changed,
+        TracksChanged,
+        Count: FinalEntries.length,
+        Added,
+        Updated,
+        Removed,
+        Tracks
     }
 }
