@@ -430220,7 +430220,7 @@
   },
   {
     "Id": 11481,
-    "AniListId": 103549,
+    "AniListId": null,
     "MyAnimeListId": 35277,
     "ShikimoriId": 35277,
     "AniDbId": null,
@@ -752589,14 +752589,14 @@
       {
         "Season": 1,
         "Start": 1,
-        "End": null
+        "End": 1
       }
     ],
     "TmdbSeason": [
       {
         "Season": 1,
         "Start": 1,
-        "End": null
+        "End": 1
       }
     ]
   },
@@ -776099,7 +776099,7 @@
     "KaizeId": null,
     "NautiljonId": 13859,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3526,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -804512,7 +804512,7 @@
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": 6610,
-    "OtakotakuId": null,
+    "OtakotakuId": 3527,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -804639,8 +804639,8 @@
   {
     "Id": 22607,
     "AniListId": 218679,
-    "MyAnimeListId": null,
-    "ShikimoriId": null,
+    "MyAnimeListId": 66000,
+    "ShikimoriId": 66000,
     "AniDbId": 20514,
     "KitsuId": null,
     "TmdbId": null,
@@ -1114468,6 +1114468,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798546412
+    "LastUpdated": 1798560776
   }
 ]
