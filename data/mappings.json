@@ -687284,7 +687284,13 @@
         "End": null
       }
     ],
-    "TmdbSeason": null
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 19110,
@@ -732784,7 +732790,13 @@
         "End": null
       }
     ],
-    "TmdbSeason": null
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 20466,
@@ -755259,8 +755271,20 @@
     "LetterboxdId": null,
     "BangumiId": 547036,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 21124,
@@ -776139,8 +776163,20 @@
     "LetterboxdId": null,
     "BangumiId": 616760,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 21732,
@@ -778815,8 +778851,20 @@
     "LetterboxdId": null,
     "BangumiId": 618527,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 3,
+        "Start": 13,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 3,
+        "Start": 13,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 21815,
@@ -788677,8 +788725,20 @@
     "LetterboxdId": null,
     "BangumiId": 636493,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": 1
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": 1
+      }
+    ]
   },
   {
     "Id": 22118,
@@ -789304,8 +789364,20 @@
     "LetterboxdId": null,
     "BangumiId": 638290,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22135,
@@ -791105,10 +791177,16 @@
       {
         "Season": 0,
         "Start": 24,
-        "End": 24
+        "End": null
       }
     ],
-    "TmdbSeason": null
+    "TmdbSeason": [
+      {
+        "Season": 0,
+        "Start": 19,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22190,
@@ -795101,8 +795179,20 @@
     "LetterboxdId": null,
     "BangumiId": 663525,
     "Type": "ONA",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22309,
@@ -797095,8 +797185,20 @@
     "LetterboxdId": null,
     "BangumiId": 664921,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 2,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22371,
@@ -797628,8 +797730,20 @@
     "LetterboxdId": null,
     "BangumiId": 665415,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22387,
@@ -801698,8 +801812,20 @@
     "LetterboxdId": null,
     "BangumiId": 700399,
     "Type": "Tv Show",
-    "TvdbSeason": null,
-    "TmdbSeason": null
+    "TvdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ],
+    "TmdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22518,
@@ -802417,7 +802543,13 @@
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Special",
-    "TvdbSeason": null,
+    "TvdbSeason": [
+      {
+        "Season": 0,
+        "Start": 85,
+        "End": 85
+      }
+    ],
     "TmdbSeason": null
   },
   {
@@ -1114336,6 +1114468,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798474402
+    "LastUpdated": 1798503203
   }
 ]
