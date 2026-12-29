@@ -645804,7 +645804,7 @@
     "TvdbId": null,
     "ImdbId": null,
     "SimklId": null,
-    "AnimePlanetId": null,
+    "AnimePlanetId": "jashin-chan-mame-anime",
     "AniSearchId": 17307,
     "LiveChartId": null,
     "AnimeNewsNetworkId": null,
@@ -645813,7 +645813,7 @@
     "TraktId": null,
     "ShoboiId": null,
     "NotifyId": null,
-    "HikkaId": null,
+    "HikkaId": "jashin-chan-mame-anime-36b037",
     "KaizeId": 263,
     "NautiljonId": null,
     "SilverYashaId": null,
@@ -1114468,6 +1114468,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798517599
+    "LastUpdated": 1798532003
   }
 ]
