@@ -645804,7 +645804,7 @@
     "TvdbId": null,
     "ImdbId": null,
     "SimklId": null,
-    "AnimePlanetId": "jashin-chan-mame-anime",
+    "AnimePlanetId": null,
     "AniSearchId": 17307,
     "LiveChartId": null,
     "AnimeNewsNetworkId": null,
@@ -645813,7 +645813,7 @@
     "TraktId": null,
     "ShoboiId": null,
     "NotifyId": null,
-    "HikkaId": "jashin-chan-mame-anime-36b037",
+    "HikkaId": null,
     "KaizeId": 263,
     "NautiljonId": null,
     "SilverYashaId": null,
@@ -1114437,8 +1114437,8 @@
     "Type": "Movie"
   },
   {
-    "Id": 32663,
-    "AniListId": 147933,
+    "Id": 32664,
+    "AniListId": 114942,
     "MyAnimeListId": 40840,
     "ShikimoriId": 40840,
     "AniDbId": null,
@@ -1114447,8 +1114447,8 @@
     "TvdbId": null,
     "ImdbId": null,
     "SimklId": null,
-    "AnimePlanetId": "soumatou",
-    "AniSearchId": 17475,
+    "AnimePlanetId": null,
+    "AniSearchId": null,
     "LiveChartId": null,
     "AnimeNewsNetworkId": null,
     "AnimeCountdownId": null,
@@ -1114456,7 +1114456,7 @@
     "TraktId": null,
     "ShoboiId": null,
     "NotifyId": null,
-    "HikkaId": "soumatou-298a96",
+    "HikkaId": null,
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": null,
@@ -1114468,6 +1114468,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798532003
+    "LastUpdated": 1798546412
   }
 ]
