@@ -805704,7 +805704,7 @@
     "AniDbId": 20521,
     "KitsuId": 51168,
     "TmdbId": 341099,
-    "TvdbId": null,
+    "TvdbId": 484832,
     "ImdbId": null,
     "SimklId": null,
     "AnimePlanetId": "spirit-circle",
@@ -805731,7 +805731,13 @@
         "End": null
       }
     ],
-    "TmdbSeason": null
+    "TmdbSeason": [
+      {
+        "Season": 1,
+        "Start": 1,
+        "End": null
+      }
+    ]
   },
   {
     "Id": 22642,
@@ -1114468,6 +1114474,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798575228
+    "LastUpdated": 1798589618
   }
 ]
