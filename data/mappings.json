@@ -387983,8 +387983,8 @@
   {
     "Id": 10233,
     "AniListId": 100081,
-    "MyAnimeListId": 35853,
-    "ShikimoriId": 35853,
+    "MyAnimeListId": null,
+    "ShikimoriId": null,
     "AniDbId": null,
     "KitsuId": 13628,
     "TmdbId": null,
@@ -388323,8 +388323,8 @@
   {
     "Id": 10242,
     "AniListId": 100148,
-    "MyAnimeListId": 35854,
-    "ShikimoriId": 35854,
+    "MyAnimeListId": null,
+    "ShikimoriId": null,
     "AniDbId": null,
     "KitsuId": 13629,
     "TmdbId": null,
@@ -457231,8 +457231,8 @@
   {
     "Id": 12285,
     "AniListId": 107623,
-    "MyAnimeListId": 35855,
-    "ShikimoriId": 35855,
+    "MyAnimeListId": null,
+    "ShikimoriId": null,
     "AniDbId": null,
     "KitsuId": 13630,
     "TmdbId": null,
@@ -475626,8 +475626,8 @@
   {
     "Id": 12808,
     "AniListId": 110787,
-    "MyAnimeListId": 40147,
-    "ShikimoriId": 40147,
+    "MyAnimeListId": null,
+    "ShikimoriId": null,
     "AniDbId": 15211,
     "KitsuId": 42536,
     "TmdbId": null,
@@ -1118104,6 +1118104,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798719201
+    "LastUpdated": 1798776800
   }
 ]
