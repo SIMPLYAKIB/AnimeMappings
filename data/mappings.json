@@ -762428,7 +762428,7 @@
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3531,
     "LetterboxdId": null,
     "BangumiId": 567936,
     "Type": "Special",
@@ -776713,7 +776713,7 @@
     "KaizeId": null,
     "NautiljonId": 13826,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3530,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -808266,7 +808266,7 @@
     "KaizeId": null,
     "NautiljonId": null,
     "SilverYashaId": null,
-    "OtakotakuId": null,
+    "OtakotakuId": 3532,
     "LetterboxdId": null,
     "BangumiId": null,
     "Type": "Tv Show",
@@ -1118104,6 +1118104,6 @@
     "TmdbSeason": null
   },
   {
-    "LastUpdated": 1798805596
+    "LastUpdated": 1798819996
   }
 ]
